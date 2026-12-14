@@ -1,6 +1,8 @@
 package home.tv.tv7.playback
 
+import android.content.Context
 import android.net.Uri
+import android.net.wifi.WifiManager
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
@@ -36,15 +38,38 @@ class MulticastMonitor(private val now: () -> Long) {
     fun silentForMs(): Long = now() - max(joinedAt, lastDatagramAt)
 }
 
+/** Wi-Fi drivers may drop multicast to save power unless an app holds this lock. Over Ethernet it changes nothing. */
+class WifiMulticastLock(context: Context) {
+    private val lock: WifiManager.MulticastLock? =
+        (context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)?.createMulticastLock(TAG)
+
+    fun acquire() {
+        lock?.acquire()
+    }
+
+    fun release() {
+        lock?.takeIf { it.isHeld }?.release()
+    }
+
+    private companion object {
+        const val TAG = "tv7"
+    }
+}
+
 /**
  * Media3's UdpDataSource, changed where Init7 multicast needs it:
  * - a 2 MB receive buffer: the default ~200 KB holds under 100 ms at 27 Mbit/s and drops datagrams;
  * - bound to the group address, so a socket still open for the previous channel never receives this one's datagrams;
  * - no read timeout of its own: waiting is normal while the router starts the group, so it fails only after
- *   [NO_DATA_FAIL_MS] and polls meanwhile so a cancelled load ends.
+ *   [NO_DATA_FAIL_MS] and polls meanwhile so a cancelled load ends;
+ * - the Wi-Fi multicast lock is held while open.
  */
 @OptIn(UnstableApi::class)
-class MulticastDataSource(private val monitor: MulticastMonitor, private val clock: () -> Long) : BaseDataSource(true) {
+class MulticastDataSource(
+    private val monitor: MulticastMonitor,
+    private val wifiLock: WifiMulticastLock,
+    private val clock: () -> Long,
+) : BaseDataSource(true) {
     private val datagram = ByteArray(MAX_DATAGRAM_BYTES)
     private val packet = DatagramPacket(datagram, MAX_DATAGRAM_BYTES)
     private var socket: MulticastSocket? = null
@@ -52,6 +77,7 @@ class MulticastDataSource(private val monitor: MulticastMonitor, private val clo
     private var uri: Uri? = null
     private var remaining = 0
     private var opened = false
+    private var holdsWifiLock = false
 
     override fun open(dataSpec: DataSpec): Long {
         val uri = dataSpec.uri
@@ -61,6 +87,8 @@ class MulticastDataSource(private val monitor: MulticastMonitor, private val clo
             throw DataSourceException(IOException("no group:port in $uri"), PlaybackException.ERROR_CODE_IO_UNSPECIFIED)
         }
         transferInitializing(dataSpec)
+        wifiLock.acquire()
+        holdsWifiLock = true
         try {
             val address = InetAddress.getByName(host)
             val socket = MulticastSocket(null).apply {
@@ -75,7 +103,7 @@ class MulticastDataSource(private val monitor: MulticastMonitor, private val clo
                 group = address
             }
         } catch (failure: IOException) {
-            closeSocket()
+            leave()
             throw DataSourceException(failure, PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED)
         }
         monitor.joined()
@@ -122,30 +150,40 @@ class MulticastDataSource(private val monitor: MulticastMonitor, private val clo
     override fun close() {
         uri = null
         remaining = 0
-        closeSocket()
+        leave()
         if (opened) {
             opened = false
             transferEnded()
         }
     }
 
-    private fun closeSocket() {
-        val socket = socket ?: return
-        group?.let { address ->
-            try {
-                socket.leaveGroup(address)
-            } catch (alreadyGone: IOException) {
-                // The socket closes below either way, which leaves the group too.
+    /** Leaves the group, closes the socket and releases the Wi-Fi lock; safe to call when partly open. */
+    private fun leave() {
+        socket?.let { socket ->
+            group?.let { address ->
+                try {
+                    socket.leaveGroup(address)
+                } catch (alreadyGone: IOException) {
+                    // The socket closes below either way, which leaves the group too.
+                }
             }
+            socket.close()
         }
-        socket.close()
-        this.socket = null
+        socket = null
         group = null
+        if (holdsWifiLock) {
+            holdsWifiLock = false
+            wifiLock.release()
+        }
     }
 
     @OptIn(UnstableApi::class)
-    class Factory(private val monitor: MulticastMonitor, private val clock: () -> Long) : DataSource.Factory {
-        override fun createDataSource(): DataSource = MulticastDataSource(monitor, clock)
+    class Factory(
+        private val monitor: MulticastMonitor,
+        private val wifiLock: WifiMulticastLock,
+        private val clock: () -> Long,
+    ) : DataSource.Factory {
+        override fun createDataSource(): DataSource = MulticastDataSource(monitor, wifiLock, clock)
     }
 
     companion object {

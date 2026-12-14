@@ -72,7 +72,7 @@ class TvPlayer(context: Context, private val listener: Listener) {
     )
 
     private val multicastSources = ProgressiveMediaSource.Factory(
-        MulticastDataSource.Factory(monitor, clock),
+        MulticastDataSource.Factory(monitor, WifiMulticastLock(context), clock),
         DefaultExtractorsFactory()
             .setTsExtractorMode(TsExtractor.MODE_SINGLE_PMT)
             .setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES),
