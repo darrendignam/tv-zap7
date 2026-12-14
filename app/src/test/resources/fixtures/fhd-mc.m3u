@@ -1,0 +1,5 @@
+#EXTM3U
+#EXTINF:0 tvg-logo="https://vtvapi03.sys.init7.net/media/logos/1102_SRF1.ch.png" "tvg-name="SRF1.ch" tvg-chno="1108" group-title="Deutsch", SRF 1 FHD
+udp://@233.50.230.1:5000
+#EXTINF:0 tvg-logo="https://vtvapi03.sys.init7.net/media/logos/1104_SRFzwei.ch.png" "tvg-name="SRFzwei.ch" tvg-chno="1110" group-title="Deutsch", SRF zwei FHD
+udp://@233.50.230.2:5000

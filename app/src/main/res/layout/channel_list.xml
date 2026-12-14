@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/channel_list"
+    android:layout_width="440dp"
+    android:layout_height="match_parent"
+    android:layout_gravity="start"
+    android:background="@drawable/panel"
+    android:orientation="vertical"
+    android:paddingStart="28dp"
+    android:paddingTop="36dp"
+    android:paddingEnd="20dp"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tab_all"
+            style="@style/Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/tab_underline"
+            android:fontFamily="sans-serif-medium"
+            android:paddingBottom="6dp"
+            android:text="@string/tab_all"
+            android:textColor="@color/tab_text"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/tab_favourites"
+            style="@style/Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:background="@drawable/tab_underline"
+            android:fontFamily="sans-serif-medium"
+            android:paddingBottom="6dp"
+            android:text="@string/tab_favourites"
+            android:textColor="@color/tab_text"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Text.Secondary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="12dp"
+        android:text="@string/list_hint"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/list_empty"
+        style="@style/Text.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/no_favourites"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/channel_rows"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="36dp" />
+</LinearLayout>

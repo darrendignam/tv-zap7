@@ -1,0 +1,58 @@
+{
+ "count": 3,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "pk": "b87abb69-d5ed-44c5-8cab-0f7be4ef51b1",
+   "name": "SRF 1",
+   "hd": true,
+   "src": "udp://@233.50.230.80:5000",
+   "canonical_name": "SRF1.ch",
+   "logo": "https://api.tv.init7.net/media/logos/1102_SRF1.ch.png",
+   "visible": true,
+   "ordernum": 1102,
+   "langordernum": 1102,
+   "country": "ch",
+   "language": "de",
+   "has_replay": false,
+   "hls_src": "https://api.tv.init7.net/api/live/?channel=b87abb69-d5ed-44c5-8cab-0f7be4ef51b1",
+   "has_hls": true,
+   "changed": "2025-11-05T14:58:23.516437Z"
+  },
+  {
+   "pk": "569da6ec-08a0-43c2-a2c1-35be5d3f08b5",
+   "name": "SRF zwei",
+   "hd": true,
+   "src": "udp://@233.50.230.212:5000",
+   "canonical_name": "SRFzwei.ch",
+   "logo": "https://api.tv.init7.net/media/logos/1104_SRFzwei.ch.png",
+   "visible": true,
+   "ordernum": 1104,
+   "langordernum": 1104,
+   "country": "ch",
+   "language": "de",
+   "has_replay": false,
+   "hls_src": "https://api.tv.init7.net/api/live/?channel=569da6ec-08a0-43c2-a2c1-35be5d3f08b5",
+   "has_hls": true,
+   "changed": "2025-11-05T14:58:29.760980Z"
+  },
+  {
+   "pk": "f670033f-72c6-4bfa-9db7-43f78e428659",
+   "name": "SRF info",
+   "hd": true,
+   "src": "udp://@233.50.230.226:5000",
+   "canonical_name": "SRFinfo.ch",
+   "logo": "https://api.tv.init7.net/media/logos/1106_SRFinfo.ch.png",
+   "visible": true,
+   "ordernum": 1106,
+   "langordernum": 1106,
+   "country": "ch",
+   "language": "de",
+   "has_replay": false,
+   "hls_src": "https://api.tv.init7.net/api/live/?channel=f670033f-72c6-4bfa-9db7-43f78e428659",
+   "has_hls": true,
+   "changed": "2025-11-05T14:58:36.613521Z"
+  }
+ ]
+}

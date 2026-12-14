@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV7</string>
+    <string name="tab_all">All channels</string>
+    <string name="tab_favourites">Favourites</string>
+    <string name="list_hint">Hold OK to add or remove a favourite · ◀ ▶ switch list</string>
+    <string name="no_favourites">No favourites yet. Hold OK on a channel to add it.</string>
+    <string name="guide_title">Guide</string>
+    <string name="menu_title">Menu</string>
+    <string name="no_guide">No guide data for this channel.</string>
+</resources>

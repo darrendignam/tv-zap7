@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:0 tvg-logo="https://api.tv.init7.net/media/logos/1102_SRF1.ch.png" tvg-name="SRF1.ch" group-title="de", SRF 1
+udp://@233.50.230.80:5000
+#EXTINF:0 tvg-logo="https://api.tv.init7.net/media/logos/1104_SRFzwei.ch.png" tvg-name="SRFzwei.ch" group-title="de", SRF zwei
+udp://@233.50.230.212:5000
+#EXTINF:0 tvg-logo="https://api.tv.init7.net/media/logos/1106_SRFinfo.ch.png" tvg-name="SRFinfo.ch" group-title="de", SRF info
+udp://@233.50.230.226:5000
+#EXTINF:0 tvg-logo="https://api.tv.init7.net/media/logos/1140_Series.png" tvg-name="5Plus.ch" group-title="de", 3+ SERIES
+udp://@233.50.230.17:5000

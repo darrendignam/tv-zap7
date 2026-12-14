@@ -1,0 +1,191 @@
+{
+ "count": 7,
+ "next": "https://api.tv.init7.net/api/epg/?limit=500&offset=500",
+ "previous": null,
+ "results": [
+  {
+   "pk": "9da452a4-6791-49ef-a3df-302fa9896e12",
+   "timeslot": {
+    "lower": "2026-12-14T19:10:00Z",
+    "upper": "2026-12-14T20:10:00Z",
+    "bounds": "[)"
+   },
+   "channel": {
+    "pk": "b87abb69-d5ed-44c5-8cab-0f7be4ef51b1",
+    "name": "SRF 1",
+    "hd": true,
+    "src": "udp://@233.50.230.80:5000",
+    "canonical_name": "SRF1.ch",
+    "logo": "https://api.tv.init7.net/media/logos/1102_SRF1.ch.png",
+    "visible": true,
+    "ordernum": 1102,
+    "langordernum": 1102,
+    "country": "ch",
+    "language": "de",
+    "has_replay": false,
+    "hls_src": "https://api.tv.init7.net/api/live/?channel=b87abb69-d5ed-44c5-8cab-0f7be4ef51b1",
+    "has_hls": true,
+    "changed": "2025-11-05T14:58:23.516437Z"
+   },
+   "title": "1 gegen 100",
+   "sub_title": "Samuel aus Erschmatt",
+   "desc": "Der 30-jährige Chemie-Student hat in der letzten Sendung 90% seiner Gegnerinnen und Gegner rausgespielt. Auf dem Konto stehen 17'750 Franken und der Walliser hat noch 2 Joker zur Verfügung.",
+   "categories": [
+    "Series",
+    "Game-Show"
+   ],
+   "country": "Schweiz",
+   "date": null,
+   "icons": [],
+   "credits": [
+    {
+     "position": "host",
+     "name": "Angélique Beldner"
+    }
+   ],
+   "rating_system": "age",
+   "rating": "0",
+   "episode_num_system": null,
+   "episode_num": null,
+   "premiere": false,
+   "subtitles": true,
+   "star_rating": null
+  },
+  {
+   "pk": "4581a95b-2713-4c31-904a-94c1d5cbbbea",
+   "timeslot": {
+    "lower": "2026-12-14T20:10:00Z",
+    "upper": "2026-12-14T20:50:00Z",
+    "bounds": "[)"
+   },
+   "channel": {
+    "pk": "b87abb69-d5ed-44c5-8cab-0f7be4ef51b1",
+    "name": "SRF 1",
+    "hd": true,
+    "src": "udp://@233.50.230.80:5000",
+    "canonical_name": "SRF1.ch",
+    "logo": "https://api.tv.init7.net/media/logos/1102_SRF1.ch.png",
+    "visible": true,
+    "ordernum": 1102,
+    "langordernum": 1102,
+    "country": "ch",
+    "language": "de",
+    "has_replay": false,
+    "hls_src": "https://api.tv.init7.net/api/live/?channel=b87abb69-d5ed-44c5-8cab-0f7be4ef51b1",
+    "has_hls": true,
+    "changed": "2025-11-05T14:58:23.516437Z"
+   },
+   "title": "Puls",
+   "sub_title": "Aromatherapie – Die positive Kraft der Düfte",
+   "desc": "Aromatherapie im Spital \nIn der Klinik Hirslanden werden ätherische Öle ergänzend zur Behandlung eingesetzt. Die Aromatherapie kommt etwa bei Angst, Nervosität oder Übelkeit zum Einsatz und kann helfen, von Schmerzen abzulenken. Ziel ist es, das Wohlbefinden der Patientinnen und Patienten zu stärken und so die Genesung zu unterstützen. «Alle riechen gerne, darum ist es eine Therapie, zu der man leicht Zugang findet», sagt Konsiliarärztin Irma Fellmann.\n\nAromatherapie zwischen Hoffnung und Risiko \nIn Frankreich begleitet Aromatherapie Krebspatientinnen und -patienten während der Chemotherapie und ist in manchen Familien fest im Alltag verankert. Fachpersonen ordnen den Nutzen der Methode ein und warnen gleichzeitig vor Qualitätsunterschieden bei ätherischen Ölen und vor gesundheitlichen Schäden durch unsachgemässe Anwendung.\n\nAllzu viel ist ungesund – Vorsicht vor Überdosierung \nÄtherische Öle gelten vielen als natürliche Alternative. Doch natürlich bedeutet nicht automatisch unbedenklich: Die Essenzen enthalten hochkonzentrierte Wirkstoffe und können bei falscher Anwendung gesundheitliche Beschwerden auslösen. Franck Strazzulla weiss das aus eigener Erfahrung. Nach einer Überdosierung bei einer Inhalation kämpfte er mit Migräneanfällen und einer chronischen Sinusitis.\n\nAuf den Spuren eines Schweizer Duftpioniers \n«Puls»-Host Daniela Lager trifft den Schweizer Duftpionier Jean-Claude Richard, Mitgründer von Farfalla. Seit über 40 Jahren entwickelt sein Unternehmen ätherische Öle und andere Produkte auf Basis von Pflanzenextrakten. Der 74-jährige Aromatologe kreiert bis heute die Düfte des Unternehmens selbst.",
+   "categories": [
+    "Series",
+    "Reportage"
+   ],
+   "country": "Schweiz",
+   "date": null,
+   "icons": [],
+   "credits": [
+    {
+     "position": "host",
+     "name": "Daniela Lager"
+    }
+   ],
+   "rating_system": "age",
+   "rating": "0",
+   "episode_num_system": null,
+   "episode_num": null,
+   "premiere": false,
+   "subtitles": true,
+   "star_rating": null
+  },
+  {
+   "pk": "8d75f79f-a178-47cd-8973-860b46e84efb",
+   "timeslot": {
+    "lower": "2026-12-14T18:55:00Z",
+    "upper": "2026-12-14T20:05:00Z",
+    "bounds": "[)"
+   },
+   "channel": {
+    "pk": "7254a591-4c8e-4216-ba1a-3373c09fc8bf",
+    "name": "TFX",
+    "hd": true,
+    "src": "udp://@233.50.230.96:5000",
+    "canonical_name": "TFXSwitzerland.ch",
+    "logo": "https://api.tv.init7.net/media/logos/2145_TFXSwitzerland.ch.png",
+    "visible": true,
+    "ordernum": 2145,
+    "langordernum": 2145,
+    "country": "fr",
+    "language": "fr",
+    "has_replay": false,
+    "hls_src": "https://api.tv.init7.net/api/live/?channel=7254a591-4c8e-4216-ba1a-3373c09fc8bf",
+    "has_hls": true,
+    "changed": "2025-10-21T15:12:39.086784Z"
+   },
+   "title": "Star Academy, la quotidienne",
+   "sub_title": "07.11.2026 20:10.",
+   "desc": "La Quotidienne permettra de suivre les élèves au fil de leur semaine : cours, répétitions, évaluations, moments de vie et préparation du prochain prime. Chaque mercredi, après l'annonce des nommés par Mosimann, les téléspectateurs pourront soutenir leur candidat préféré en participant aux votes.",
+   "categories": [
+    "Series",
+    "Reality"
+   ],
+   "country": "France",
+   "date": null,
+   "icons": [],
+   "credits": [
+    {
+     "position": "host",
+     "name": "Karima Charni"
+    }
+   ],
+   "rating_system": null,
+   "rating": null,
+   "episode_num_system": "xmltv_ns",
+   "episode_num": "2025..",
+   "premiere": false,
+   "subtitles": true,
+   "star_rating": null
+  },
+  {
+   "pk": "5831584c-1698-40de-b821-a3e8b09316dc",
+   "timeslot": {
+    "lower": "2026-12-14T19:00:00Z",
+    "upper": "2026-12-14T20:15:00Z",
+    "bounds": "[)"
+   },
+   "channel": {
+    "pk": "05c6cdab-a831-4d79-a4d2-d28bd93896bf",
+    "name": "TVCG MNE",
+    "hd": false,
+    "src": "udp://@233.50.230.194:5000",
+    "canonical_name": "TVCG.me",
+    "logo": "https://api.tv.init7.net/media/logos/5324_TVCG.me.png",
+    "visible": true,
+    "ordernum": 5324,
+    "langordernum": 5324,
+    "country": "me",
+    "language": "me",
+    "has_replay": false,
+    "hls_src": "https://api.tv.init7.net/api/live/?channel=05c6cdab-a831-4d79-a4d2-d28bd93896bf",
+    "has_hls": false,
+    "changed": "2025-10-22T07:35:31.621286Z"
+   },
+   "title": "Naglas Emisija Uživo",
+   "sub_title": null,
+   "desc": null,
+   "categories": [],
+   "country": null,
+   "date": null,
+   "icons": [],
+   "credits": [],
+   "rating_system": null,
+   "rating": null,
+   "episode_num_system": null,
+   "episode_num": null,
+   "premiere": false,
+   "subtitles": false,
+   "star_rating": null
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="text">#F0F0F0</color>
+    <color name="text_secondary">#9A9A9A</color>
+    <color name="panel">#EB000000</color>
+    <color name="tile">#14FFFFFF</color>
+    <color name="focus">#2EFFFFFF</color>
+</resources>
