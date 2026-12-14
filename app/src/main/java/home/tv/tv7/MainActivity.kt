@@ -449,10 +449,14 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
 
     // Tracks and menu
 
+    /**
+     * Tracks the player can play, including those beyond the decoder's declared limits: some TVs (MediaTek) declare
+     * no channel count for their MP2 decoder, which then plays stereo MP2 fine.
+     */
     private fun trackChoices(type: Int): List<TrackChoice> = tracks.groups
         .filter { it.type == type }
         .flatMap { group ->
-            (0 until group.length).filter(group::isTrackSupported).map { index ->
+            (0 until group.length).filter { group.isTrackSupported(it, true) }.map { index ->
                 TrackChoice(group, index, group.getTrackFormat(index), group.isTrackSelected(index))
             }
         }
