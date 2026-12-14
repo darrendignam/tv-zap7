@@ -1,5 +1,5 @@
 # The Android toolchain in an image, so building needs only Docker on the host.
-# Adapted from github.com/Gathin23/cleanyourtv tools/docker/Dockerfile (MIT License, Copyright (c) 2026 Gathin).
+# Adapted from github.com/Gathin23/cleanyourtv tools/docker/Dockerfile; its MIT license is in LICENSE.cleanyourtv.
 # Temurin 17 is what Android Gradle Plugin 8 is tested against. The base is pinned by digest (17-jdk, 2026-12-03).
 FROM eclipse-temurin:17-jdk@sha256:0a05b81b23c4695bbf6bfcd057feb642db27709891e77b97eedfd564800b4ffe
 
