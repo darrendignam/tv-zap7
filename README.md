@@ -1,19 +1,24 @@
 # TV7 for Android TV
 
-An unofficial Android TV player for [Init7](https://www.init7.net)'s TV7 IPTV service. It is not affiliated with or endorsed by Init7.
+An unofficial Android TV player for [Init7](https://www.init7.net)'s TV7 IPTV service. It is fast to zap and quiet to look at, and the remote does what you expect. It is not affiliated with or endorsed by Init7.
 
-It works only on an Init7 internet connection. The TV7 API grants access by the connection's IP address, and the app checks this when it starts.
+| | |
+|---|---|
+| ![Info banner with now, next and stream badges](docs/screenshots/banner.png) | ![Channel list with what is on now](docs/screenshots/channel-list.png) |
+| ![Guide with programme details](docs/screenshots/guide.png) | ![Menu with audio, subtitles and settings](docs/screenshots/menu.png) |
+
+TV7 works only on an Init7 internet connection. The TV7 API grants access by the connection's IP address, and the app checks this when it starts.
 
 ## Features
 
-- **Channels:** the full TV7 lineup (about 240 channels), numbered in Init7's order.
+- **Channels:** the full TV7 lineup, about 240 channels, numbered in Init7's order. Zap with CH+/CH-, Up/Down, or the number keys.
 - **Streams:** HLS by default. Multicast (UDP) is used for channels that have no HLS stream, or for every channel when *Prefer multicast* is on.
-- **Full HD:** the SRG channels' 1080p50 feeds (HEVC, about 27 Mbit/s) are used where available. This can be turned off in the menu.
-- **Info banner:** now and next, a progress bar, and stream badges (resolution, codec, transport).
-- **Channel list:** all channels or favourites, with what is on now.
-- **Guide:** six hours ahead, with programme details. Only optional fields the guide actually provides are shown.
-- **Audio and subtitles:** choose the audio track and subtitles. Audio description tracks are skipped unless chosen.
-- **Recovery:** retries with backoff (1, 2, 4, 8, then 15 s) and detects stalls. A status line says what is wrong, for example "no multicast data" when the router does not pass IGMP.
+- **Full HD:** the SRG channels' 1080p50 HEVC feeds are used where available. This can be turned off in the menu.
+- **Info banner:** now and next, a progress bar, and stream badges (resolution, codec, transport). Info expands it to the programme description.
+- **Channel list:** all channels or favourites, with what is on now. Hold OK on a channel to add or remove a favourite.
+- **Guide:** six hours ahead per channel, with episode, genre, age rating, credits and description, where the guide provides them.
+- **Audio and subtitles:** choose the audio track and subtitles (DVB subtitles and closed captions). Audio description tracks are skipped unless chosen.
+- **Recovery:** retries with backoff and detects stalls. A status line says what is wrong, for example when the router does not pass multicast.
 - **Caching:** the lineup is cached for 6 hours and the guide is refreshed every 3 hours. Logos are cached on disk.
 
 ## Remote
@@ -29,62 +34,46 @@ It works only on an Init7 internet connection. The TV7 API grants access by the 
 | Last channel, Audio track, Captions | The same actions, where the remote has these keys |
 | Back | Close what is open |
 
+## Quick start
+
+You need Docker and `adb`, and a TV with developer options enabled.
+
+```sh
+tools/build.sh                                            # test, lint and build
+adb connect <tv-ip>:5555
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+TV7 then appears in the TV's app list.
+
+- [docs/BUILDING.md](docs/BUILDING.md) covers building with Docker, Gradle or Android Studio, signing, installing and troubleshooting.
+- [docs/OTHER-TVS.md](docs/OTHER-TVS.md) covers what to check and change for other TVs: network and multicast, codecs, remote keys, screen, tuning, language, and other IPTV providers.
+
 ## Requirements
 
 - Android TV or Google TV running Android 8.0 (API 26) or newer.
 - An Init7 connection.
-- **For multicast channels**, the router must forward multicast: enable its IGMP proxy, with WAN as upstream and LAN as downstream. A switch between the router and the TV needs IGMP snooping. A wired connection is recommended. About 140 channels are multicast-only.
-- **For Full HD**, a hardware HEVC decoder. If the TV has none, turn *Full HD for SRG channels* off in the menu.
+- **For multicast channels**, a router with IGMP proxy enabled (WAN upstream, LAN downstream). About 140 channels are multicast-only. Check with `tools/probe/probe.sh 233.50.230.80`.
+- **For Full HD**, a hardware HEVC decoder.
 
-## Build
-
-With Docker, so the host needs no JDK or Android SDK:
-
-```sh
-tools/build.sh
-```
-
-The first run builds the toolchain image. Every run tests, lints and builds `app/build/outputs/apk/release/app-release.apk`.
-
-With a local JDK 17 and Android SDK 34, or from Android Studio:
-
-```sh
-./gradlew testReleaseUnitTest lintRelease assembleRelease
-```
-
-The release build is signed with the debug key of whoever builds it, which is fine for sideloading. If an installed copy was built on another machine, uninstall it before installing yours.
-
-## Install
-
-1. On the TV, enable *Developer options*, then *USB debugging* or *Network debugging*.
-2. Install over the network:
-
-   ```sh
-   adb connect <tv-ip>:5555
-   adb install -r app/build/outputs/apk/release/app-release.apk
-   ```
-
-TV7 then appears in the TV's app list.
-
-## Checking multicast
-
-To see whether multicast reaches the TV at all, run the probe:
-
-```sh
-tools/probe/probe.sh 233.50.230.80    # SRF 1; optional port and seconds follow
-```
-
-It joins the group from the TV over adb, just as the app does, and reports datagrams, Mbit/s and the MPEG-TS PIDs it saw. Zero datagrams means the network is not forwarding multicast, not that the app is at fault.
+It has been tested on a Sony Android TV, with HLS, Full HD, AC-3 and MP2 audio.
 
 ## Code
 
 - `data/` handles the Init7 API client, M3U parsing, the lineup merge (M3U order, API HLS links, Full HD lists), guide parsing and the on-disk cache.
 - `playback/` covers stream choice, the Media3 ExoPlayer setup, the multicast data source, recovery, status text and track labels.
 - `ui/` holds the panels (channel list, guide, menu, banner), adapters, channel navigation and time formats.
-- JVM unit tests in `app/src/test` run against trimmed real API responses in `app/src/test/resources/fixtures`.
+- `tools/` contains the Docker build and the multicast probe.
+
+Kotlin, plain Views and AndroidX Media3, with no Leanback library. JVM unit tests in `app/src/test` run against trimmed real API responses.
 
 ## Credits
 
 - The feature set is modelled on [init7-tv-webos](https://github.com/ArdaDaMarda/init7-tv-webos), a TV7 app for LG webOS. No code is shared.
 - Playback uses [AndroidX Media3](https://github.com/androidx/media) (Apache License 2.0).
-- `tools/docker/Dockerfile` is adapted from [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (MIT License).
+- `tools/docker/Dockerfile` is adapted from [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (MIT License, see `tools/docker/LICENSE.cleanyourtv`).
+- The screenshots show channel logos and broadcast frames from the channels' live programmes.
+
+## License
+
+[MIT](LICENSE)

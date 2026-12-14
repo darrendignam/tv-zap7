@@ -1,0 +1,126 @@
+# Building and installing
+
+There are three ways to build. All produce the same APK at `app/build/outputs/apk/release/app-release.apk`.
+
+| Way | You need | Good for |
+|---|---|---|
+| Docker (`tools/build.sh`) | Docker only | No Android tooling on the machine |
+| Gradle (`./gradlew`) | JDK 17 and the Android SDK | Repeated builds, CI |
+| Android Studio | A recent Android Studio | Changing the code |
+
+## Docker
+
+```sh
+git clone <this repository's URL> tv7-androidtv
+cd tv7-androidtv
+tools/build.sh
+```
+
+The first run builds the `tv7-android-build` image: Temurin JDK 17, Android SDK platform 34 and build-tools 34.0.0, several hundred MB. Every run after that takes about a minute. By default it runs the unit tests, lint, and the release build:
+
+```sh
+tools/build.sh                            # testReleaseUnitTest lintRelease assembleRelease
+tools/build.sh assembleRelease            # just the APK
+tools/build.sh testReleaseUnitTest        # just the tests
+```
+
+Settings, as environment variables:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `IMAGE` | `tv7-android-build` | Docker image to build and run |
+| `GRADLE_VOLUME` | `tv7-gradle` | Named volume holding the Gradle cache and the debug signing key |
+
+Notes:
+
+- **Keep the volume.** It holds the key that signs your APKs. Deleting it makes the next APK refuse to install over the old one (see Troubleshooting).
+- **Apple Silicon** runs the amd64 image under emulation. It works, but slowly.
+- **Windows:** run the script in WSL 2 with Docker Desktop, or use Android Studio.
+
+## Gradle
+
+Install JDK 17 and the Android SDK with `platforms;android-34` and `build-tools;34.0.0`. Point `ANDROID_HOME` at the SDK, or write `sdk.dir=/path/to/sdk` into `local.properties`. Then:
+
+```sh
+./gradlew testReleaseUnitTest lintRelease assembleRelease
+```
+
+On Windows, use `gradlew.bat`.
+
+## Android Studio
+
+Open the folder, let Gradle sync, and use *Build > Generate App Bundles or APKs > Generate APKs*, or run the `app` configuration on a connected TV. The project uses Android Gradle Plugin 8.7.3 and Kotlin 2.0.21, so use an Android Studio version that supports AGP 8.7.
+
+## Tests and reports
+
+- Unit tests run on the JVM, with no device needed. They use trimmed real Init7 responses in `app/src/test/resources/fixtures`.
+- Test report: `app/build/reports/tests/testReleaseUnitTest/index.html`
+- Lint report: `app/build/reports/lint-results-release.html`
+
+## Signing
+
+The release build is signed with the debug key of the machine that builds it (`signingConfig = signingConfigs.getByName("debug")` in `app/build.gradle.kts`). That is fine for sideloading. To sign with your own key, create a keystore once:
+
+```sh
+keytool -genkeypair -v -keystore tv7.jks -alias tv7 -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Then replace the release `signingConfig` with your own config, reading the passwords from `~/.gradle/gradle.properties` or environment variables so they stay out of git:
+
+```kotlin
+signingConfigs {
+    create("own") {
+        storeFile = file(providers.gradleProperty("tv7.storeFile").get())
+        storePassword = providers.gradleProperty("tv7.storePassword").get()
+        keyAlias = "tv7"
+        keyPassword = providers.gradleProperty("tv7.keyPassword").get()
+    }
+}
+buildTypes { release { signingConfig = signingConfigs.getByName("own") } }
+```
+
+When you release a new version, bump `versionCode` and `versionName` in `app/build.gradle.kts`.
+
+## Installing on the TV
+
+1. Enable developer options. In *Settings > Device Preferences > About* (on Google TV: *Settings > System > About*), select *Build* seven times.
+2. In *Developer options*, turn on *USB debugging*. Some TVs also have *Network debugging* or *ADB over network*.
+3. From the computer:
+
+   ```sh
+   adb connect <tv-ip>:5555        # accept the prompt on the TV the first time
+   adb install -r app/build/outputs/apk/release/app-release.apk
+   ```
+
+TV7 appears in the TV's app list. To start it from the computer:
+
+```sh
+adb shell am start -n home.tv.tv7/.MainActivity
+```
+
+When you are done, turn USB and network debugging off again: an open ADB port gives anyone on the network full control of the TV.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The installed copy was signed with another key. Run `adb uninstall home.tv.tv7` (this deletes favourites and settings), then install again. |
+| "This connection is not an Init7 line" | The TV7 API grants access by IP address. The TV must reach the internet through the Init7 line, not over a VPN or mobile hotspot. |
+| "No multicast data yet" | The router does not forward multicast. Check with `tools/probe/probe.sh 233.50.230.80` and see [Other TVs](OTHER-TVS.md#network). |
+| Black picture on SRF channels, sound plays | The TV has no HEVC decoder for the Full HD feeds. Turn *Full HD for SRG channels* off in the menu. |
+| No sound on some channels | The TV lacks a decoder for that channel's audio (MP2 or AC-3). See [Other TVs](OTHER-TVS.md#codecs). |
+| Picture stutters on multicast | Datagrams are being dropped. Use Ethernet, and check the router's IGMP snooping. |
+
+To see what the player is doing:
+
+```sh
+adb logcat | grep -E "home.tv.tv7|ExoPlayer|MediaCodec"
+```
+
+## Regenerating the launcher artwork
+
+`art/make_art.py` draws the banner (320x180) and icon (96x96) as white "TV7" on black. It needs Python with Pillow and the Lato Bold font. Change the `FONT` constant to a font on your system, then run:
+
+```sh
+python3 art/make_art.py app/src/main/res
+```
