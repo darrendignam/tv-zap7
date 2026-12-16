@@ -286,16 +286,25 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         if (complete) commitNumber() else handler.postDelayed(commitNumber, NUMBER_COMMIT_MS)
     }
 
+    /** Tunes the typed channel; in the guide, moves the focus to it instead. */
     private fun commitNumber() {
         val number = numberEntry.take()
         val channel = number?.let { typed -> channels.firstOrNull { it.number == typed } }
-        if (channel != null) {
-            numberBox.visibility = View.GONE
-            tune(channel, announce = true)
-        } else {
-            numberName.text = if (number == null) "No channel" else "No channel $number"
-            handler.postDelayed(hideNumberBox, NOT_FOUND_MS)
+        val found = when {
+            channel == null -> false
+            guidePanel.isShown -> guidePanel.focusChannel(channel.id)
+            else -> tune(channel, announce = true).let { true }
         }
+        if (found) {
+            numberBox.visibility = View.GONE
+            return
+        }
+        numberName.text = when {
+            number == null -> "No channel"
+            channel == null -> "No channel $number"
+            else -> "${channel.name} is not a favourite"
+        }
+        handler.postDelayed(hideNumberBox, NOT_FOUND_MS)
     }
 
     // Keys
@@ -317,19 +326,33 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
             }
             Overlay.GUIDE -> when (keyCode) {
                 KeyEvent.KEYCODE_GUIDE -> guidePanel.hide().let { true }
-                else -> false
+                in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> typeDigit(keyCode - KeyEvent.KEYCODE_0).let { true }
+                // Chosen on release, so that holding OK can toggle the favourite instead.
+                in OK_KEYS -> event.startTracking().let { true }
+                else -> guidePanel.onKeyDown(keyCode)
             }
             Overlay.NONE -> watchingKey(keyCode, event)
         }
         return handled || super.onKeyDown(keyCode, event)
     }
 
+    /** A handled long press cancels the release, so a held OK never also opens or chooses. */
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
-        if (keyCode in OK_KEYS && overlay() == Overlay.NONE && event.isTracking && !event.isCanceled) {
-            openList()
+        val released = keyCode in OK_KEYS && event.isTracking && !event.isCanceled
+        when {
+            released && overlay() == Overlay.NONE -> openList()
+            released && overlay() == Overlay.GUIDE -> guidePanel.choose()
+            else -> return super.onKeyUp(keyCode, event)
+        }
+        return true
+    }
+
+    override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode in OK_KEYS && overlay() == Overlay.GUIDE) {
+            guidePanel.toggleFavourite()
             return true
         }
-        return super.onKeyUp(keyCode, event)
+        return super.onKeyLongPress(keyCode, event)
     }
 
     private fun watchingKey(keyCode: Int, event: KeyEvent): Boolean {
@@ -392,7 +415,7 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         if (channels.isEmpty()) return
         closeOverlays()
         hideBanner.run()
-        guidePanel.show(listChannels().ifEmpty { channels }, current?.id, rowState())
+        guidePanel.show(listChannels(), settings.favouritesOnly, current?.id, rowState())
         loadGuideIfStale()
     }
 
@@ -411,7 +434,7 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
     private fun refreshOverlays() {
         val state = rowState()
         channelList.update(listChannels(), settings.favouritesOnly, state)
-        guidePanel.update(state)
+        guidePanel.update(listChannels(), settings.favouritesOnly, state)
         if (menu.isShown) menu.update(menuItems())
     }
 
@@ -612,6 +635,8 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         showToast(if (added) "${channel.name} added to favourites" else "${channel.name} removed from favourites")
         refreshOverlays()
     }
+
+    override fun onScopeSwitched() = switchScope()
 
     override fun now(): Instant = clock.instant()
 

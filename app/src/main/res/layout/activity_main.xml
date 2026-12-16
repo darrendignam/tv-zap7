@@ -5,42 +5,49 @@
     android:layout_height="match_parent"
     android:background="@android:color/black">
 
-    <androidx.media3.ui.PlayerView
-        android:id="@+id/video"
+    <!-- Full screen while watching; the guide moves it into its bottom right corner. -->
+    <FrameLayout
+        android:id="@+id/stage"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:focusable="false"
-        app:show_buffering="never"
-        app:shutter_background_color="@android:color/black"
-        app:surface_type="surface_view"
-        app:use_controller="false" />
+        android:layout_height="match_parent">
 
-    <LinearLayout
-        android:id="@+id/status"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:visibility="gone">
+        <androidx.media3.ui.PlayerView
+            android:id="@+id/video"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:focusable="false"
+            app:show_buffering="never"
+            app:shutter_background_color="@android:color/black"
+            app:surface_type="surface_view"
+            app:use_controller="false" />
 
-        <ProgressBar
-            android:id="@+id/status_spinner"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:indeterminateTint="@color/text" />
-
-        <TextView
-            android:id="@+id/status_text"
-            style="@style/Text"
+        <LinearLayout
+            android:id="@+id/status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="center"
-            android:maxWidth="560dp"
-            android:shadowColor="#FF000000"
-            android:shadowRadius="8" />
-    </LinearLayout>
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:id="@+id/status_spinner"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:indeterminateTint="@color/text" />
+
+            <TextView
+                android:id="@+id/status_text"
+                style="@style/Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:maxWidth="560dp"
+                android:shadowColor="#FF000000"
+                android:shadowRadius="8" />
+        </LinearLayout>
+    </FrameLayout>
 
     <TextView
         android:id="@+id/toast"

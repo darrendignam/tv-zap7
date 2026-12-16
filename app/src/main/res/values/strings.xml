@@ -5,7 +5,8 @@
     <string name="tab_favourites">Favourites</string>
     <string name="list_hint">◀ ▶ All channels or Favourites · Hold OK to add or remove a favourite</string>
     <string name="no_favourites">No favourites yet. Hold OK on a channel to add it.</string>
-    <string name="guide_title">Guide</string>
+    <string name="guide_no_favourites">No favourites yet. Press ◀ for all channels, then hold OK on a channel to add it.</string>
+    <string name="guide_hint">OK watch · Hold OK favourite · CH+ CH− page</string>
     <string name="menu_title">Menu</string>
     <string name="no_guide">No guide data for this channel.</string>
 </resources>

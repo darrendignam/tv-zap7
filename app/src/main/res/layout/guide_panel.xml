@@ -1,124 +1,175 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- No background: the video moves into the space left in the bottom right corner, the rest of the window is black. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/guide_panel"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F7000000"
-    android:orientation="vertical"
-    android:paddingStart="40dp"
-    android:paddingTop="32dp"
-    android:paddingEnd="48dp"
+    android:paddingStart="@dimen/guide_margin_start"
+    android:paddingTop="@dimen/guide_margin_top"
+    android:paddingEnd="@dimen/guide_margin_end"
+    android:paddingBottom="@dimen/guide_margin_bottom"
     android:visibility="gone">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:baselineAligned="true"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:layout_marginEnd="@dimen/guide_details_column"
+        android:orientation="vertical">
 
-        <TextView
-            style="@style/Text"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/guide_title"
-            android:textSize="24sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/guide_day"
-            style="@style/Text.Secondary"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_weight="1"
-            android:textSize="17sp" />
+            <TextView
+                android:id="@+id/guide_tab_all"
+                style="@style/Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/tab_underline"
+                android:fontFamily="sans-serif-medium"
+                android:paddingHorizontal="10dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="6dp"
+                android:text="@string/tab_all"
+                android:textColor="@color/tab_text"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/guide_tab_favourites"
+                style="@style/Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/tab_underline"
+                android:fontFamily="sans-serif-medium"
+                android:paddingHorizontal="10dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="6dp"
+                android:text="@string/tab_favourites"
+                android:textColor="@color/tab_text"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/guide_day"
+                style="@style/Text.Secondary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:maxLines="1"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <home.tv.tv7.ui.TimeRuler
+            android:id="@+id/guide_ruler"
+            android:layout_width="match_parent"
+            android:layout_height="26dp"
+            android:layout_marginStart="@dimen/guide_channel_column"
+            android:layout_marginTop="10dp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/guide_rows"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:descendantFocusability="blocksDescendants"
+                android:focusable="false"
+                android:overScrollMode="never" />
+
+            <TextView
+                android:id="@+id/guide_empty"
+                style="@style/Text.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:paddingHorizontal="10dp"
+                android:text="@string/guide_no_favourites"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="@dimen/guide_video_width"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/guide_clock"
             style="@style/Text"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-light"
+            android:gravity="end"
             android:textSize="24sp" />
-    </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="20dp"
-        android:layout_weight="1"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/detail_channel"
+            style="@style/Text.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:maxLines="1" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/guide_channels"
-            android:layout_width="300dp"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingBottom="32dp" />
+        <TextView
+            android:id="@+id/detail_title"
+            style="@style/Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="2"
+            android:textSize="20sp" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/guide_programmes"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="20dp"
+        <TextView
+            android:id="@+id/detail_time"
+            style="@style/Text.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/detail_meta"
+            style="@style/Text.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/detail_description"
+            style="@style/Text"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
             android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingBottom="32dp" />
+            android:ellipsize="end"
+            android:lineSpacingExtra="2dp"
+            android:textSize="15sp" />
 
-        <ScrollView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="28dp"
-            android:layout_weight="1.1"
-            android:focusable="false"
-            android:scrollbars="none">
+        <TextView
+            style="@style/Text.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:maxLines="1"
+            android:text="@string/guide_hint"
+            android:textSize="12sp" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/detail_title"
-                    style="@style/Text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:textSize="22sp" />
-
-                <TextView
-                    android:id="@+id/detail_time"
-                    style="@style/Text.Secondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp" />
-
-                <TextView
-                    android:id="@+id/detail_meta"
-                    style="@style/Text.Secondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp" />
-
-                <TextView
-                    android:id="@+id/detail_description"
-                    style="@style/Text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:lineSpacingExtra="3dp"
-                    android:textSize="16sp" />
-
-                <TextView
-                    android:id="@+id/detail_credits"
-                    style="@style/Text.Secondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:lineSpacingExtra="3dp"
-                    android:textSize="14sp" />
-            </LinearLayout>
-        </ScrollView>
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/guide_video_height" />
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

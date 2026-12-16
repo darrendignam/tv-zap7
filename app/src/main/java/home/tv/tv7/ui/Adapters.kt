@@ -1,7 +1,6 @@
 package home.tv.tv7.ui
 
 import android.annotation.SuppressLint
-import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,20 +12,16 @@ import androidx.recyclerview.widget.RecyclerView
 import home.tv.tv7.R
 import home.tv.tv7.data.Channel
 import home.tv.tv7.data.Guide
-import home.tv.tv7.data.Programme
 import java.time.Instant
 
 /** What a channel row shows besides the channel: the guide, the favourites and the channel playing. */
 data class RowState(val guide: Guide, val favourites: Set<String>, val playingId: String?, val now: Instant)
 
-/** Channel rows for the channel list and the guide's channel column. */
+/** Channel rows for the channel list. */
 class ChannelAdapter(
     private val logos: LogoLoader,
     private val onClick: (Channel) -> Unit,
-    private val onLongClick: ((Channel) -> Unit)? = null,
-    private val onFocus: ((Channel) -> Unit)? = null,
-    /** Right arrow on a row; true when handled. */
-    private val onRight: (() -> Boolean)? = null,
+    private val onLongClick: (Channel) -> Unit,
 ) : RecyclerView.Adapter<ChannelAdapter.Row>() {
     var channels: List<Channel> = emptyList()
         private set
@@ -57,17 +52,7 @@ class ChannelAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Row {
         val row = Row(LayoutInflater.from(parent.context).inflate(R.layout.row_channel, parent, false))
         row.itemView.setOnClickListener { row.channel()?.let(onClick) }
-        onLongClick?.let { longClick ->
-            row.itemView.setOnLongClickListener { row.channel()?.let(longClick); true }
-        }
-        onFocus?.let { focus ->
-            row.itemView.setOnFocusChangeListener { _, hasFocus -> if (hasFocus) row.channel()?.let(focus) }
-        }
-        onRight?.let { right ->
-            row.itemView.setOnKeyListener { _, keyCode, event ->
-                keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && event.action == KeyEvent.ACTION_DOWN && right()
-            }
-        }
+        row.itemView.setOnLongClickListener { row.channel()?.let(onLongClick); true }
         return row
     }
 
@@ -88,53 +73,76 @@ class ChannelAdapter(
     }
 }
 
-class ProgrammeAdapter(
-    private val formats: Formats,
-    private val onClick: (Programme) -> Unit,
-    private val onFocus: (Programme) -> Unit,
-    /** Left arrow on a row; true when handled. */
-    private val onLeft: () -> Boolean,
-) : RecyclerView.Adapter<ProgrammeAdapter.Row>() {
-    var programmes: List<Programme> = emptyList()
-        private set
-    private var now: Instant = Instant.EPOCH
+/** What the guide grid's rows draw besides their channels. [focusedRow] is -1 while the focus is on the tabs. */
+data class GridState(
+    val guide: Guide,
+    val window: Instant,
+    val now: Instant,
+    val focusedRow: Int,
+    val focusedProgrammeId: String?,
+    val playingId: String?,
+)
+
+/** The guide grid's rows: a channel's number and logo, then its programmes across the span. Rows never take the focus. */
+class GuideRowAdapter(private val logos: LogoLoader, private val formats: Formats) : RecyclerView.Adapter<GuideRowAdapter.Row>() {
+    private var channels: List<Channel> = emptyList()
+    private var state = GridState(Guide.EMPTY, Instant.EPOCH, Instant.EPOCH, -1, null, null)
 
     class Row(view: View) : RecyclerView.ViewHolder(view) {
-        val time: TextView = view.findViewById(R.id.programme_time)
-        val title: TextView = view.findViewById(R.id.programme_title)
-        val subtitle: TextView = view.findViewById(R.id.programme_subtitle)
+        val number: TextView = view.findViewById(R.id.guide_row_number)
+        val logo: ImageView = view.findViewById(R.id.guide_row_logo)
+        val name: TextView = view.findViewById(R.id.guide_row_name)
+        val programmes: ProgrammeStrip = view.findViewById(R.id.guide_row_programmes)
     }
 
-    /** True when the rows changed; the same programmes again are rebound in place, which keeps the focus. */
+    /** Rebinds what changed: every row for new channels, the rows on screen for a new span or minute, else the focus's rows. */
     @SuppressLint("NotifyDataSetChanged")
-    fun submit(programmes: List<Programme>, now: Instant): Boolean {
-        val structural = programmes.map { it.id } != this.programmes.map { it.id }
-        this.programmes = programmes
-        this.now = now
-        if (structural) notifyDataSetChanged() else notifyItemRangeChanged(0, programmes.size)
-        return structural
+    fun submit(channels: List<Channel>, state: GridState) {
+        val previous = this.state
+        val structural = channels.map { it.id } != this.channels.map { it.id }
+        this.channels = channels
+        this.state = state
+        when {
+            structural -> notifyDataSetChanged()
+            previous.copy(focusedRow = state.focusedRow, focusedProgrammeId = state.focusedProgrammeId) != state ->
+                notifyItemRangeChanged(0, channels.size, STATE_ONLY)
+            else -> setOf(previous.focusedRow, state.focusedRow).filter { it in channels.indices }.forEach { notifyItemChanged(it, STATE_ONLY) }
+        }
     }
 
-    override fun getItemCount(): Int = programmes.size
+    override fun getItemCount(): Int = channels.size
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Row {
-        val row = Row(LayoutInflater.from(parent.context).inflate(R.layout.row_programme, parent, false))
-        row.itemView.setOnClickListener { programmes.getOrNull(row.bindingAdapterPosition)?.let(onClick) }
-        row.itemView.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) programmes.getOrNull(row.bindingAdapterPosition)?.let(onFocus)
-        }
-        row.itemView.setOnKeyListener { _, keyCode, event ->
-            keyCode == KeyEvent.KEYCODE_DPAD_LEFT && event.action == KeyEvent.ACTION_DOWN && onLeft()
-        }
-        return row
-    }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Row =
+        Row(LayoutInflater.from(parent.context).inflate(R.layout.row_guide, parent, false))
 
     override fun onBindViewHolder(row: Row, position: Int) {
-        val programme = programmes[position]
-        row.time.text = if (programme.isOn(now)) "Now" else formats.time(programme.start)
-        row.title.text = programme.title
-        row.subtitle.text = programme.subTitle ?: programme.episode.orEmpty()
-        row.subtitle.visibility = if (row.subtitle.text.isEmpty()) View.GONE else View.VISIBLE
+        val channel = channels[position]
+        logos.load(channel.logoUrl, row.logo)
+        row.name.text = channel.name
+        row.name.visibility = if (channel.logoUrl == null) View.VISIBLE else View.GONE
+        bindState(row, channel, position)
+    }
+
+    override fun onBindViewHolder(row: Row, position: Int, payloads: List<Any>) {
+        if (payloads.isEmpty()) onBindViewHolder(row, position) else bindState(row, channels[position], position)
+    }
+
+    private fun bindState(row: Row, channel: Channel, position: Int) {
+        val focused = position == state.focusedRow
+        row.itemView.isActivated = focused
+        row.number.text = if (channel.id == state.playingId) "▶ ${channel.number}" else channel.number.toString()
+        row.programmes.bind(
+            state.guide.programmes(channel.id),
+            state.window,
+            state.now,
+            state.focusedProgrammeId.takeIf { focused },
+            formats,
+        )
+    }
+
+    private companion object {
+        /** A payload that skips the logo: only the focus, span, minute or channel playing changed. */
+        val STATE_ONLY = Any()
     }
 }
 

@@ -57,9 +57,10 @@ class Repository(private val api: Init7Api, private val store: Store, private va
         }
     }
 
+    /** From [GUIDE_LOOKBACK] ago, so the guide grid's first half hour has the programmes that ended in it. */
     suspend fun guide(): Guide {
         val now = clock.instant()
-        return Guide.of(api.guide(now, now.plus(GUIDE_WINDOW)), now)
+        return Guide.of(api.guide(now.minus(GUIDE_LOOKBACK), now.plus(GUIDE_WINDOW)), now)
     }
 
     private fun cachedSources(): Pair<LineupSources, Instant>? {
@@ -81,6 +82,7 @@ class Repository(private val api: Init7Api, private val store: Store, private va
         val LINEUP_MAX_AGE: Duration = Duration.ofHours(6)
         val GUIDE_MAX_AGE: Duration = Duration.ofHours(3)
         val GUIDE_WINDOW: Duration = Duration.ofHours(6)
+        val GUIDE_LOOKBACK: Duration = Duration.ofMinutes(30)
         private val FILES = listOf("lineup.m3u", "tvchannel.json", "fhd-mc.m3u", "fhd-hls.m3u")
     }
 }

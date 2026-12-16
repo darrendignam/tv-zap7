@@ -107,7 +107,7 @@ class RepositoryTest {
         val guide = repository(http, start).guide()
         println("guide requests: ${http.requested}")
         assertEquals(2, http.requested.size)
-        assertTrue(http.requested.first().contains("stop__gte=2026-12-14T19%3A30%3A00Z"))
+        assertTrue("from half an hour back", http.requested.first().contains("stop__gte=2026-12-14T19%3A00%3A00Z"))
         assertTrue(http.requested.first().contains("start__lte=2026-12-15T01%3A30%3A00Z"))
         assertEquals("1 gegen 100", guide.current("233.50.230.80:5000", start)?.title)
         assertEquals(start, guide.fetchedAt)

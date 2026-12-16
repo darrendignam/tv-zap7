@@ -71,7 +71,7 @@ Some TVs keep Guide, Info or Menu for their own UI, so the app never receives th
 ## Screen
 
 - Layouts are in dp for Android TV's standard 960x540 dp screen. 720p and 1080p UIs look the same, and 4K TVs render the UI at 1080p.
-- The overlays keep a margin from the screen edges: 48 dp in the banner, 40 to 48 dp in the guide, and 20 to 28 dp inside the list and menu panels. If your TV crops the edges (overscan), raise `paddingStart` and `paddingEnd` in `res/layout/banner.xml`, `guide_panel.xml`, `channel_list.xml` and `menu_panel.xml`.
+- The overlays keep a margin from the screen edges: 48 dp in the banner, 24 to 40 dp in the guide, and 20 to 28 dp inside the list and menu panels. If your TV crops the edges (overscan), raise `paddingStart` and `paddingEnd` in `res/layout/banner.xml`, `channel_list.xml` and `menu_panel.xml`, and the `guide_margin_*` values in `res/values/dimens.xml`. The guide's margins and `guide_video_*` sizes also place the video in its corner.
 - Colours are in `res/values/colors.xml`, and text styles in `res/values/themes.xml`.
 - The app keeps the screen on while it is in front, so the TV's screensaver does not start during live TV.
 
@@ -85,6 +85,7 @@ Some TVs keep Guide, Info or Menu for their own UI, so the app never receives th
 | Stall before reload | `Recovery.kt` `STALL_MS`; first multicast start `MULTICAST_FIRST_START_MS` | 12 s; 20 s |
 | "No multicast data" hint; give up on a multicast feed | `Recovery.kt` `NO_DATA_HINT_MS`; `MulticastDataSource.kt` `NO_DATA_FAIL_MS` | 6 s; 20 s |
 | Lineup and guide refresh, guide span | `Repository.kt` `LINEUP_MAX_AGE`, `GUIDE_MAX_AGE`, `GUIDE_WINDOW` | 6 h, 3 h, 6 h |
+| Guide grid: time on screen, step | `GuideGrid.kt` `GuideTime.SPAN`, `GuideTime.SLOT` | 90 min, 30 min |
 | Default settings | `Settings.kt` | HLS, Full HD on, subtitles off |
 
 On a device with little memory, lower `MAX_BUFFER_MS` first.

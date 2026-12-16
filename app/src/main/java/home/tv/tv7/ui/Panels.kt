@@ -1,6 +1,9 @@
 package home.tv.tv7.ui
 
+import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -11,6 +14,7 @@ import home.tv.tv7.data.Channel
 import home.tv.tv7.data.Guide
 import home.tv.tv7.data.Programme
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 /** OK opens it: every channel or the favourites, with what is on now. */
 class ChannelListPanel(root: View, logos: LogoLoader, listener: Listener) {
@@ -94,112 +98,256 @@ class MenuPanel(root: View) {
     }
 }
 
-/** Channels on the left, the focused channel's programmes in the middle, the focused programme's details on the right. */
+/**
+ * Channels down the left with their programmes across the next hours, the focused programme's details on the right, and
+ * the video playing on in the bottom right corner. Nothing in it takes the focus: the activity passes it the keys.
+ */
 class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, private val listener: Listener) {
     interface Listener {
         fun onChannelChosen(channel: Channel)
+        fun onFavouriteToggled(channel: Channel)
+        fun onScopeSwitched()
         fun now(): Instant
     }
 
     private val panel: View = root.findViewById(R.id.guide_panel)
+    private val stage: View = root.findViewById(R.id.stage)
+    private val tabAll: TextView = root.findViewById(R.id.guide_tab_all)
+    private val tabFavourites: TextView = root.findViewById(R.id.guide_tab_favourites)
     private val day: TextView = root.findViewById(R.id.guide_day)
     private val clock: TextView = root.findViewById(R.id.guide_clock)
-    private val channelRows: RecyclerView = root.findViewById(R.id.guide_channels)
-    private val programmeRows: RecyclerView = root.findViewById(R.id.guide_programmes)
+    private val ruler: TimeRuler = root.findViewById(R.id.guide_ruler)
+    private val rows: RecyclerView = root.findViewById(R.id.guide_rows)
+    private val empty: TextView = root.findViewById(R.id.guide_empty)
+    private val channelLine: TextView = root.findViewById(R.id.detail_channel)
     private val title: TextView = root.findViewById(R.id.detail_title)
     private val time: TextView = root.findViewById(R.id.detail_time)
     private val meta: TextView = root.findViewById(R.id.detail_meta)
     private val description: TextView = root.findViewById(R.id.detail_description)
-    private val credits: TextView = root.findViewById(R.id.detail_credits)
     private val noGuide: String = root.context.getString(R.string.no_guide)
+    private val resources = root.resources
+    private val rowHeight = resources.getDimensionPixelSize(R.dimen.guide_row_height)
+    private val layoutManager = LinearLayoutManager(root.context)
+    private val adapter = GuideRowAdapter(logos, formats)
 
+    private var channels: List<Channel> = emptyList()
     private var guide: Guide = Guide.EMPTY
-    private var focusedChannel: Channel? = null
-    private val channels = ChannelAdapter(logos, listener::onChannelChosen, onFocus = ::showProgrammes, onRight = ::focusProgrammes)
-    private val programmes = ProgrammeAdapter(formats, ::onProgrammeChosen, ::showDetails, ::focusChannels)
+    private var favourites: Set<String> = emptySet()
+    private var playingId: String? = null
+    private var favouritesOnly = false
+    private var now: Instant = Instant.EPOCH
+    private var focus: GuideFocus? = null
+    private var onTabs = false
+    private var top = 0
 
     init {
-        channelRows.layoutManager = LinearLayoutManager(root.context)
-        channelRows.adapter = channels
-        channelRows.itemAnimator = null
-        programmeRows.layoutManager = LinearLayoutManager(root.context)
-        programmeRows.adapter = programmes
-        programmeRows.itemAnimator = null
+        rows.layoutManager = layoutManager
+        rows.adapter = adapter
+        rows.itemAnimator = null
+        rows.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) rows.post { scrollToFocus() }
+        }
+        // A description cut at the last whole line that fits, with an ellipsis, rather than mid-line.
+        description.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+            val lines = ((bottom - top) / description.lineHeight).coerceAtLeast(1)
+            if (description.maxLines != lines) description.post { description.maxLines = lines }
+        }
     }
 
     val isShown: Boolean get() = panel.visibility == View.VISIBLE
 
-    fun show(list: List<Channel>, focusId: String?, state: RowState) {
-        guide = state.guide
-        updateClock(state.now)
-        channels.submit(list, state)
+    fun show(channels: List<Channel>, favouritesOnly: Boolean, focusId: String?, state: RowState) {
         panel.visibility = View.VISIBLE
-        channelRows.focusPosition(channels.positionOf(focusId).coerceAtLeast(0).takeIf { list.isNotEmpty() } ?: -1)
+        placeVideo(inCorner = true)
+        focus = null
+        onTabs = false
+        apply(channels, favouritesOnly, focusId, state)
+        top = ((focus?.row ?: 0) - CONTEXT_ROWS).coerceAtLeast(0)
+        layoutManager.scrollToPositionWithOffset(top, 0)
+        render()
     }
 
-    /** A new guide or minute: rows and the clock refresh in place; only a programme that ended moves the focus. */
-    fun update(state: RowState) {
+    /** New channels, guide or minute. The focus stays on its channel where the list still has it, else on the same row. */
+    fun update(channels: List<Channel>, favouritesOnly: Boolean, state: RowState) {
         if (!isShown) return
-        guide = state.guide
-        updateClock(state.now)
-        channels.submit(channels.channels, state)
-        val channel = focusedChannel ?: return
-        val upcoming = guide.upcoming(channel.id, state.now)
-        val programmesHadFocus = programmeRows.hasFocus()
-        if (programmes.submit(upcoming, state.now)) {
-            if (programmesHadFocus) focusProgrammes() else showDetails(upcoming.firstOrNull())
-        }
+        apply(channels, favouritesOnly, focusedChannel()?.id, state)
+        render()
     }
 
     fun hide() {
         panel.visibility = View.GONE
-        focusedChannel = null
+        placeVideo(inCorner = false)
+        focus = null
     }
 
-    private fun updateClock(now: Instant) {
-        day.text = formats.day(now)
+    /** Arrows, CH+/CH- and the page keys; true when handled. OK and the digits are the activity's. */
+    fun onKeyDown(keyCode: Int): Boolean {
+        now = listener.now()
+        if (onTabs) return tabsKey(keyCode)
+        val current = focus ?: return false
+        val moved = when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP -> if (current.row == 0) return enterTabs() else toRow(current, current.row - 1)
+            KeyEvent.KEYCODE_DPAD_DOWN -> toRow(current, current.row + 1)
+            KeyEvent.KEYCODE_DPAD_LEFT -> GuideNavigation.previous(current, programmesAt(current.row), now)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> GuideNavigation.next(current, programmesAt(current.row), now)
+            KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_DOWN -> toRow(current, current.row + visibleRows())
+            KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_UP -> toRow(current, current.row - visibleRows())
+            else -> return false
+        }
+        if (moved != null) {
+            focus = moved
+            render()
+        }
+        return true
+    }
+
+    /** OK: watch the focused channel; on the tabs, back to the grid. */
+    fun choose() {
+        if (onTabs) leaveTabs() else focusedChannel()?.let(listener::onChannelChosen)
+    }
+
+    /** Hold OK: the focused channel in or out of the favourites. */
+    fun toggleFavourite() {
+        if (!onTabs) focusedChannel()?.let(listener::onFavouriteToggled)
+    }
+
+    /** A typed channel number moves the focus to it; false when the list shown does not have it. */
+    fun focusChannel(channelId: String): Boolean {
+        val row = channels.indexOfFirst { it.id == channelId }
+        if (row < 0) return false
+        now = listener.now()
+        onTabs = false
+        focus = focus?.let { toRow(it, row) ?: it } ?: GuideNavigation.start(row, programmesAt(row), now)
+        render()
+        return true
+    }
+
+    private fun apply(channels: List<Channel>, favouritesOnly: Boolean, focusId: String?, state: RowState) {
+        this.channels = channels
+        guide = state.guide
+        favourites = state.favourites
+        playingId = state.playingId
+        now = state.now
+        this.favouritesOnly = favouritesOnly
+        val previous = focus
+        val row = channels.indexOfFirst { it.id == focusId }.takeIf { it >= 0 }
+            ?: previous?.row?.coerceAtMost(channels.size - 1)
+            ?: 0
+        focus = when {
+            channels.isEmpty() -> null
+            previous == null -> GuideNavigation.start(row, guide.programmes(channels[row].id), now)
+            else -> GuideNavigation.refresh(previous.copy(row = row), guide.programmes(channels[row].id), now)
+        }
+        if (focus == null) onTabs = true
+    }
+
+    private fun tabsKey(keyCode: Int): Boolean {
+        when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> if (favouritesOnly) listener.onScopeSwitched()
+            KeyEvent.KEYCODE_DPAD_RIGHT -> if (!favouritesOnly) listener.onScopeSwitched()
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_DOWN -> leaveTabs()
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_UP -> Unit
+            else -> return false
+        }
+        return true
+    }
+
+    private fun enterTabs(): Boolean {
+        onTabs = true
+        render()
+        return true
+    }
+
+    private fun leaveTabs() {
+        if (focus == null) return
+        onTabs = false
+        render()
+    }
+
+    private fun toRow(from: GuideFocus, row: Int): GuideFocus? {
+        val target = row.coerceIn(0, channels.size - 1)
+        return if (target == from.row) null else GuideNavigation.toRow(from, target, programmesAt(target), now)
+    }
+
+    private fun programmesAt(row: Int): List<Programme> = guide.programmes(channels[row].id)
+
+    private fun focusedChannel(): Channel? = focus?.let { channels.getOrNull(it.row) }
+
+    /** To the minute, which programmes start and end on, so a key press rebinds only the rows whose focus changed. */
+    private fun gridState() = GridState(
+        guide,
+        focus?.window ?: GuideTime.origin(now),
+        now.truncatedTo(ChronoUnit.MINUTES),
+        if (onTabs) -1 else focus?.row ?: -1,
+        focus?.programme?.id,
+        playingId,
+    )
+
+    private fun render() {
+        tabAll.isSelected = !favouritesOnly
+        tabFavourites.isSelected = favouritesOnly
+        tabAll.isActivated = onTabs && !favouritesOnly
+        tabFavourites.isActivated = onTabs && favouritesOnly
+        empty.visibility = if (channels.isEmpty()) View.VISIBLE else View.GONE
+        val state = gridState()
+        day.text = formats.day(state.window)
         clock.text = formats.time(now)
+        ruler.bind(state.window, state.now, formats)
+        adapter.submit(channels, state)
+        scrollToFocus()
+        showDetails()
     }
 
-    private fun showProgrammes(channel: Channel) {
-        focusedChannel = channel
-        val now = listener.now()
-        val upcoming = guide.upcoming(channel.id, now)
-        programmes.submit(upcoming, now)
-        programmeRows.scrollToPosition(0)
-        showDetails(upcoming.firstOrNull())
+    private fun visibleRows(): Int = if (rows.height > 0) (rows.height / rowHeight).coerceAtLeast(1) else FALLBACK_ROWS
+
+    private fun scrollToFocus() {
+        val row = focus?.row ?: return
+        val first = GuideNavigation.firstVisible(row, top, visibleRows(), channels.size)
+        if (first == top && layoutManager.findFirstVisibleItemPosition() == top) return
+        top = first
+        layoutManager.scrollToPositionWithOffset(top, 0)
     }
 
-    private fun showDetails(programme: Programme?) {
+    private fun showDetails() {
+        val channel = focusedChannel()
+        val programme = focus?.programme
+        channelLine.text = channel?.let {
+            val favourite = if (it.id in favourites) "  ★" else ""
+            val playing = if (it.id == playingId) "  ▶ playing" else ""
+            "${it.number}  ${it.name}$favourite$playing"
+        }.orEmpty()
         if (programme == null) {
-            title.text = noGuide
-            listOf(time, meta, description, credits).forEach { it.text = "" }
+            title.text = if (channel == null) "" else noGuide
+            listOf(time, meta, description).forEach { it.text = "" }
             return
         }
-        val now = listener.now()
         title.text = programme.title
         time.text = "${formats.day(programme.start)} · ${formats.span(programme)} · ${formats.remaining(programme, now)}"
         meta.text = formats.details(programme)
-        description.text = programme.description.orEmpty()
-        credits.text = formats.credits(programme).orEmpty()
-        listOf(meta, description, credits).forEach { it.visibility = if (it.text.isEmpty()) View.GONE else View.VISIBLE }
+        meta.visibility = if (meta.text.isEmpty()) View.GONE else View.VISIBLE
+        description.text = listOfNotNull(programme.description, formats.credits(programme)).joinToString("\n\n")
     }
 
-    private fun focusProgrammes(): Boolean {
-        if (programmes.itemCount == 0) return false
-        programmeRows.focusPosition(0)
-        return true
+    private fun placeVideo(inCorner: Boolean) {
+        stage.layoutParams = if (inCorner) {
+            FrameLayout.LayoutParams(
+                resources.getDimensionPixelSize(R.dimen.guide_video_width),
+                resources.getDimensionPixelSize(R.dimen.guide_video_height),
+                Gravity.BOTTOM or Gravity.END,
+            ).apply {
+                marginEnd = resources.getDimensionPixelSize(R.dimen.guide_margin_end)
+                bottomMargin = resources.getDimensionPixelSize(R.dimen.guide_margin_bottom)
+            }
+        } else {
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        }
     }
 
-    private fun focusChannels(): Boolean {
-        channelRows.focusPosition(channels.positionOf(focusedChannel?.id))
-        return true
-    }
-
-    /** Only what is on now can be watched: there is no replay without Init7's paid add-on. */
-    private fun onProgrammeChosen(programme: Programme) {
-        val channel = focusedChannel ?: return
-        if (programme.isOn(listener.now())) listener.onChannelChosen(channel)
+    private companion object {
+        /** Rows shown above the playing channel when the guide opens. */
+        const val CONTEXT_ROWS = 2
+        /** Rows on screen before the grid's first layout gives the real count. */
+        const val FALLBACK_ROWS = 8
     }
 }
 

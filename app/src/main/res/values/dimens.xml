@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The guide's margins and video size also place the video in its corner while the guide is open. -->
+    <dimen name="guide_margin_start">40dp</dimen>
+    <dimen name="guide_margin_top">28dp</dimen>
+    <dimen name="guide_margin_end">40dp</dimen>
+    <dimen name="guide_margin_bottom">24dp</dimen>
+    <dimen name="guide_video_width">336dp</dimen>
+    <dimen name="guide_video_height">189dp</dimen>
+    <!-- The video's width and the gap before it. -->
+    <dimen name="guide_details_column">364dp</dimen>
+    <dimen name="guide_channel_column">128dp</dimen>
+    <dimen name="guide_row_height">52dp</dimen>
+</resources>
