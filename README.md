@@ -5,7 +5,7 @@ An unofficial Android TV player for [Init7](https://www.init7.net)'s TV7 IPTV se
 | | |
 |---|---|
 | ![Info banner with now, next and stream badges](docs/screenshots/banner.png) | ![Channel list with what is on now](docs/screenshots/channel-list.png) |
-| ![Guide grid with the video playing on in the corner](docs/screenshots/guide.png) | ![Menu with audio, subtitles and settings](docs/screenshots/menu.png) |
+| ![Guide grid with the video playing on in the corner](docs/screenshots/guide.png) | ![Menu with subtitles, favourite and settings](docs/screenshots/menu.png) |
 
 TV7 works only on an Init7 internet connection. The TV7 API grants access by the connection's IP address, and the app checks this when it starts.
 
