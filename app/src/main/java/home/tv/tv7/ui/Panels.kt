@@ -130,7 +130,6 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
     private val noGuide: String = root.context.getString(R.string.no_guide)
     private val resources = root.resources
     private val rowHeight = resources.getDimensionPixelSize(R.dimen.guide_row_height)
-    private val layoutManager = LinearLayoutManager(root.context)
     private val adapter = GuideRowAdapter(logos, formats)
 
     private var channels: List<Channel> = emptyList()
@@ -141,15 +140,15 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
     private var now: Instant = Instant.EPOCH
     private var focus: GuideFocus? = null
     private var onTabs = false
-    private var top = 0
     private var descriptionWithoutCredits: String? = null
 
     init {
-        rows.layoutManager = layoutManager
+        rows.layoutManager = LinearLayoutManager(root.context)
         rows.adapter = adapter
         rows.itemAnimator = null
+        // The first layout gives the real page size; until then the page is FALLBACK_ROWS long.
         rows.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top != oldBottom - oldTop) rows.post { scrollToFocus() }
+            if (bottom - top != oldBottom - oldTop) rows.post { showPage() }
         }
         // A description cut at the last whole line that fits, with an ellipsis, rather than mid-line.
         description.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
@@ -174,19 +173,13 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
         focus = null
         onTabs = false
         apply(channels, favouritesOnly, focusId, state)
-        placeFocus()
         render()
     }
 
-    /**
-     * New channels, guide or minute. The focus stays on its channel where the list still has it, else on the same row;
-     * after a switch between All and Favourites, it is placed as when the guide opens.
-     */
+    /** New channels, guide or minute. The focus stays on its channel where the list still has it, else on the same row. */
     fun update(channels: List<Channel>, favouritesOnly: Boolean, state: RowState) {
         if (!isShown) return
-        val switched = favouritesOnly != this.favouritesOnly
         apply(channels, favouritesOnly, focusedChannel()?.id, state)
-        if (switched) placeFocus()
         render()
     }
 
@@ -208,7 +201,7 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
             KeyEvent.KEYCODE_DPAD_RIGHT -> GuideNavigation.next(current, programmesAt(current.row), now)
             else -> {
                 val page = pageDirection(keyCode) ?: return false
-                toRow(current, current.row + page * visibleRows())
+                GuidePaging.jump(current.row, page, pageSize(), channels.size)?.let { toRow(current, it) }
             }
         }
         if (moved != null) {
@@ -295,12 +288,15 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
 
     private fun focusedChannel(): Channel? = focus?.let { channels.getOrNull(it.row) }
 
-    /** To the minute, which programmes start and end on, so a key press rebinds only the rows whose focus changed. */
-    private fun gridState() = GridState(
+    /**
+     * To the minute, which programmes start and end on, so a key press rebinds only the rows whose focus changed. The
+     * focused row counts from [first], the page's first row.
+     */
+    private fun gridState(first: Int) = GridState(
         guide,
         focus?.window ?: GuideTime.origin(now),
         now.truncatedTo(ChronoUnit.MINUTES),
-        if (onTabs) -1 else focus?.row ?: -1,
+        if (onTabs) -1 else focus?.row?.minus(first) ?: -1,
         focus?.programme?.id,
         playingId,
     )
@@ -311,30 +307,25 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
         tabAll.isActivated = onTabs && !favouritesOnly
         tabFavourites.isActivated = onTabs && favouritesOnly
         empty.visibility = if (channels.isEmpty()) View.VISIBLE else View.GONE
-        val state = gridState()
-        day.text = formats.day(state.window)
-        clock.text = formats.time(now)
-        ruler.bind(state.window, state.now, formats)
-        adapter.submit(channels, state)
-        scrollToFocus()
+        showPage()
         showDetails()
     }
 
-    /** The focused row with [CONTEXT_ROWS] above it. */
-    private fun placeFocus() {
-        top = ((focus?.row ?: 0) - CONTEXT_ROWS).coerceAtLeast(0)
-        layoutManager.scrollToPositionWithOffset(top, 0)
+    /**
+     * The page that holds the focus, and nothing beyond it: the grid never scrolls, the lines below a short last page
+     * stay blank, and no part of the next page shows under the last whole row.
+     */
+    private fun showPage() {
+        val first = GuidePaging.pageStart(focus?.row ?: 0, pageSize())
+        val state = gridState(first)
+        day.text = formats.day(state.window)
+        clock.text = formats.time(now)
+        ruler.bind(state.window, state.now, formats)
+        adapter.submit(channels.subList(first.coerceAtMost(channels.size), (first + pageSize()).coerceAtMost(channels.size)), state)
     }
 
-    private fun visibleRows(): Int = if (rows.height > 0) (rows.height / rowHeight).coerceAtLeast(1) else FALLBACK_ROWS
-
-    private fun scrollToFocus() {
-        val row = focus?.row ?: return
-        val first = GuideNavigation.firstVisible(row, top, visibleRows(), channels.size)
-        if (first == top && layoutManager.findFirstVisibleItemPosition() == top) return
-        top = first
-        layoutManager.scrollToPositionWithOffset(top, 0)
-    }
+    /** Whole rows that fit, so every page fills the grid's height. */
+    private fun pageSize(): Int = if (rows.height > 0) (rows.height / rowHeight).coerceAtLeast(1) else FALLBACK_ROWS
 
     private fun showDetails() {
         val channel = focusedChannel()
@@ -383,8 +374,6 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
     }
 
     private companion object {
-        /** Rows shown above the playing channel when the guide opens. */
-        const val CONTEXT_ROWS = 2
         /** Rows on screen before the grid's first layout gives the real count. */
         const val FALLBACK_ROWS = 8
     }

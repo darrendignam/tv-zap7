@@ -159,15 +159,4 @@ class GuideNavigationTest {
         val ahead = GuideFocus(0, news[5], at("22:55"), at("22:00"))
         assertEquals(ahead, GuideNavigation.refresh(ahead, news, at("21:16")))
     }
-
-    @Test
-    fun firstVisibleScrollsOnlyToKeepARowOfContext() {
-        assertEquals(0, GuideNavigation.firstVisible(row = 0, top = 0, visible = 8, count = 240))
-        assertEquals(0, GuideNavigation.firstVisible(row = 6, top = 0, visible = 8, count = 240))
-        assertEquals("the last row on screen scrolls one on", 1, GuideNavigation.firstVisible(row = 7, top = 0, visible = 8, count = 240))
-        assertEquals(4, GuideNavigation.firstVisible(row = 5, top = 6, visible = 8, count = 240))
-        assertEquals("a page jump", 94, GuideNavigation.firstVisible(row = 100, top = 0, visible = 8, count = 240))
-        assertEquals("never past the end", 232, GuideNavigation.firstVisible(row = 239, top = 0, visible = 8, count = 240))
-        assertEquals("fewer rows than fit", 0, GuideNavigation.firstVisible(row = 1, top = 0, visible = 8, count = 2))
-    }
 }

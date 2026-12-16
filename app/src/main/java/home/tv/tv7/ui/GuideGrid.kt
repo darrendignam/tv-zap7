@@ -78,16 +78,5 @@ object GuideNavigation {
         return if (kept != null) moved.copy(programme = kept) else toRow(moved, focus.row, programmes, now)
     }
 
-    /** The first row to show so that [row] is on screen with a row of context beyond it, scrolling as little as possible. */
-    fun firstVisible(row: Int, top: Int, visible: Int, count: Int): Int {
-        val margin = if (visible > 2) 1 else 0
-        val first = when {
-            row < top + margin -> row - margin
-            row > top + visible - 1 - margin -> row - visible + 1 + margin
-            else -> top
-        }
-        return first.coerceIn(0, (count - visible).coerceAtLeast(0))
-    }
-
     private fun focusable(programmes: List<Programme>, now: Instant): List<Programme> = programmes.filter { it.stop.isAfter(now) }
 }

@@ -104,6 +104,38 @@ class GuidePagingTest {
         assertNull(GuidePaging.direction(KeyEvent.KEYCODE_DPAD_DOWN, channelUpPagesUp = true))
         assertNull(GuidePaging.direction(KeyEvent.KEYCODE_DPAD_CENTER, channelUpPagesUp = false))
     }
+
+    @Test
+    fun pagesAreFixedMultiplesOfThePageSize() {
+        val starts = listOf(0, 7, 8, 9, 15, 16, 239).associateWith { GuidePaging.pageStart(it, pageSize = 8) }
+        println("page starts for 8 rows a page: $starts")
+        assertEquals(mapOf(0 to 0, 7 to 0, 8 to 8, 9 to 8, 15 to 8, 16 to 16, 239 to 232), starts)
+    }
+
+    @Test
+    fun jumpKeepsTheFocusOnTheSameLineOfTheScreen() {
+        for (row in listOf(0, 3, 7)) {
+            val down = GuidePaging.jump(row, GuidePaging.DOWN, pageSize = 8, count = 240)
+            println("row $row, line ${row % 8}: a page down is row $down, line ${down?.rem(8)}")
+            assertEquals(row + 8, down)
+            assertEquals(row, GuidePaging.jump(row + 8, GuidePaging.UP, pageSize = 8, count = 240))
+        }
+    }
+
+    @Test
+    fun jumpStopsAtTheFirstAndLastPages() {
+        assertNull("up from the first page", GuidePaging.jump(5, GuidePaging.UP, pageSize = 8, count = 240))
+        assertNull("down from the last page", GuidePaging.jump(233, GuidePaging.DOWN, pageSize = 8, count = 240))
+        assertNull("no channels", GuidePaging.jump(0, GuidePaging.DOWN, pageSize = 8, count = 0))
+    }
+
+    @Test
+    fun jumpOntoAShortLastPageTakesItsLastRow() {
+        // 20 channels in pages of 8: rows 16 to 19 on the last page, its lines 4 to 7 blank.
+        assertEquals(19, GuidePaging.jump(14, GuidePaging.DOWN, pageSize = 8, count = 20))
+        assertEquals(18, GuidePaging.jump(10, GuidePaging.DOWN, pageSize = 8, count = 20))
+        assertEquals(11, GuidePaging.jump(19, GuidePaging.UP, pageSize = 8, count = 20))
+    }
 }
 
 class FormatsTest {
