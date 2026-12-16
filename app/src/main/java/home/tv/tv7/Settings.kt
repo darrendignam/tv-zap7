@@ -20,7 +20,7 @@ class Settings(private val prefs: SharedPreferences) {
         get() = prefs.getString(LAST_CHANNEL, null)
         set(value) = prefs.edit().putString(LAST_CHANNEL, value).apply()
 
-    /** The channel list shows, and CH+/CH- step through, the favourites only. */
+    /** The channel list and the guide show, and CH+/CH- step through, the favourites only. */
     var favouritesOnly: Boolean
         get() = prefs.getBoolean(FAVOURITES_ONLY, false)
         set(value) = prefs.edit().putBoolean(FAVOURITES_ONLY, value).apply()

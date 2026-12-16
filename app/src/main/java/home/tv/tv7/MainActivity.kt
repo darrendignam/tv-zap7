@@ -307,7 +307,7 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         }
         val handled = when (overlay()) {
             Overlay.LIST -> when (keyCode) {
-                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> switchListScope().let { true }
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> switchScope().let { true }
                 KeyEvent.KEYCODE_GUIDE -> openGuide().let { true }
                 else -> false
             }
@@ -381,9 +381,11 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         channelList.show(listChannels(), settings.favouritesOnly, current?.id, rowState())
     }
 
-    private fun switchListScope() {
+    /** All channels or the favourites, for the list, the guide and CH+/CH- alike. */
+    private fun switchScope() {
         settings.favouritesOnly = !settings.favouritesOnly
-        channelList.show(listChannels(), settings.favouritesOnly, current?.id, rowState())
+        if (channelList.isShown) channelList.show(listChannels(), settings.favouritesOnly, current?.id, rowState())
+        refreshOverlays()
     }
 
     private fun openGuide() {
@@ -512,12 +514,10 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         }
         current?.let { channel ->
             items += MenuItem.Header("${channel.number}  ${channel.name}")
-            items += MenuItem.Option("Favourite", if (channel.id in settings.favourites) "★" else "") {
-                onFavouriteToggled(channel)
-                menu.update(menuItems())
-            }
+            items += MenuItem.Option("Favourite", if (channel.id in settings.favourites) "★" else "") { onFavouriteToggled(channel) }
         }
         items += MenuItem.Header("Settings")
+        items += MenuItem.Option("Channels", if (settings.favouritesOnly) "Favourites" else "All") { switchScope() }
         items += MenuItem.Option("Prefer multicast", onOff(settings.preferMulticast)) {
             settings.preferMulticast = !settings.preferMulticast
             retune()
@@ -610,7 +610,7 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
     override fun onFavouriteToggled(channel: Channel) {
         val added = settings.toggleFavourite(channel.id)
         showToast(if (added) "${channel.name} added to favourites" else "${channel.name} removed from favourites")
-        channelList.update(listChannels(), settings.favouritesOnly, rowState())
+        refreshOverlays()
     }
 
     override fun now(): Instant = clock.instant()
