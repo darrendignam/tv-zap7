@@ -17,10 +17,10 @@ class Formats(private val zone: ZoneId) {
 
     fun span(programme: Programme): String = "${time(programme.start)} – ${time(programme.stop)}"
 
-    /** "25 min left", or "Starts in 10 min" before the start. */
+    /** "25 min left", or "Starts in 10 min" before the start; from an hour on, "1 h 35 min left". */
     fun remaining(programme: Programme, at: Instant): String = when {
-        at.isBefore(programme.start) -> "Starts in ${minutes(Duration.between(at, programme.start))} min"
-        else -> "${minutes(Duration.between(at, programme.stop))} min left"
+        at.isBefore(programme.start) -> "Starts in ${length(Duration.between(at, programme.start))}"
+        else -> "${length(Duration.between(at, programme.stop))} left"
     }
 
     /** Title with the episode and country details that exist, for the guide's detail pane. */
@@ -39,5 +39,12 @@ class Formats(private val zone: ZoneId) {
         .joinToString("\n") { (position, names) -> "${position.ifEmpty { "With" }}: ${names.joinToString(", ")}" }
         .takeIf { it.isNotEmpty() }
 
-    private fun minutes(duration: Duration): Long = (duration.seconds + 59).coerceAtLeast(0) / 60
+    private fun length(duration: Duration): String {
+        val minutes = (duration.seconds + 59).coerceAtLeast(0) / 60
+        return when {
+            minutes < 60 -> "$minutes min"
+            minutes % 60 == 0L -> "${minutes / 60} h"
+            else -> "${minutes / 60} h ${minutes % 60} min"
+        }
+    }
 }

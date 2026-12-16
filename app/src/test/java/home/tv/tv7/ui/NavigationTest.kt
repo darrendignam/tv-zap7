@@ -100,6 +100,13 @@ class FormatsTest {
     }
 
     @Test
+    fun remainingFromAnHourOnIsInHours() {
+        assertEquals("1 h left", formats.remaining(programme, Instant.parse("2026-12-14T19:10:00Z")))
+        assertEquals("Starts in 2 h 10 min", formats.remaining(programme, Instant.parse("2026-12-14T17:00:00Z")))
+        assertEquals("59 min left", formats.remaining(programme, Instant.parse("2026-12-14T19:11:00Z")))
+    }
+
+    @Test
     fun detailsListOnlyWhatExists() {
         assertEquals("Quiz · S2 E4 · Show, Game · Schweiz · Age 12+ · Subtitles", formats.details(programme))
         val bare = programme.copy(subTitle = null, episode = null, categories = emptyList(), country = null, ageRating = null, subtitles = false)
