@@ -107,6 +107,17 @@ class FormatsTest {
     }
 
     @Test
+    fun scheduleWrapsOnlyBetweenItsParts() {
+        val schedule = formats.schedule(programme, Instant.parse("2026-12-14T17:00:00Z"))
+        assertEquals("Monday 14 December · 20:10 – 21:10 · Starts in 2 h 10 min", schedule.replace(' ', ' '))
+        assertEquals(
+            "a break may only follow a separator: $schedule",
+            listOf("Monday 14 December ·", "20:10 – 21:10 ·", "Starts in 2 h 10 min"),
+            schedule.split(' '),
+        )
+    }
+
+    @Test
     fun detailsListOnlyWhatExists() {
         assertEquals("Quiz · S2 E4 · Show, Game · Schweiz · Age 12+ · Subtitles", formats.details(programme))
         val bare = programme.copy(subTitle = null, episode = null, categories = emptyList(), country = null, ageRating = null, subtitles = false)

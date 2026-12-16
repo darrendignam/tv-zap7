@@ -23,6 +23,11 @@ class Formats(private val zone: ZoneId) {
         else -> "${length(Duration.between(at, programme.stop))} left"
     }
 
+    /** Day, times and what is left, each kept whole, so a narrow column wraps only between them. */
+    fun schedule(programme: Programme, at: Instant): String =
+        listOf(day(programme.start), span(programme), remaining(programme, at))
+            .joinToString("$NO_BREAK· ") { it.replace(' ', NO_BREAK) }
+
     /** Title with the episode and country details that exist, for the guide's detail pane. */
     fun details(programme: Programme): String = listOfNotNull(
         programme.subTitle,
@@ -46,5 +51,9 @@ class Formats(private val zone: ZoneId) {
             minutes % 60 == 0L -> "${minutes / 60} h"
             else -> "${minutes / 60} h ${minutes % 60} min"
         }
+    }
+
+    private companion object {
+        const val NO_BREAK = ' '
     }
 }

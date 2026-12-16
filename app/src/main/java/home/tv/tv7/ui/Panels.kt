@@ -139,6 +139,7 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
     private var focus: GuideFocus? = null
     private var onTabs = false
     private var top = 0
+    private var descriptionWithoutCredits: String? = null
 
     init {
         rows.layoutManager = layoutManager
@@ -152,6 +153,14 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
             val lines = ((bottom - top) / description.lineHeight).coerceAtLeast(1)
             if (description.maxLines != lines) description.post { description.maxLines = lines }
         }
+        // Credits only where they fit whole: cut short, they leave a lone ellipsis under the description.
+        description.viewTreeObserver.addOnPreDrawListener {
+            val shorter = descriptionWithoutCredits
+            if (shorter == null || !description.isCut()) return@addOnPreDrawListener true
+            descriptionWithoutCredits = null
+            description.text = shorter
+            false
+        }
     }
 
     val isShown: Boolean get() = panel.visibility == View.VISIBLE
@@ -162,15 +171,19 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
         focus = null
         onTabs = false
         apply(channels, favouritesOnly, focusId, state)
-        top = ((focus?.row ?: 0) - CONTEXT_ROWS).coerceAtLeast(0)
-        layoutManager.scrollToPositionWithOffset(top, 0)
+        placeFocus()
         render()
     }
 
-    /** New channels, guide or minute. The focus stays on its channel where the list still has it, else on the same row. */
+    /**
+     * New channels, guide or minute. The focus stays on its channel where the list still has it, else on the same row;
+     * after a switch between All and Favourites, it is placed as when the guide opens.
+     */
     fun update(channels: List<Channel>, favouritesOnly: Boolean, state: RowState) {
         if (!isShown) return
+        val switched = favouritesOnly != this.favouritesOnly
         apply(channels, favouritesOnly, focusedChannel()?.id, state)
+        if (switched) placeFocus()
         render()
     }
 
@@ -298,6 +311,12 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
         showDetails()
     }
 
+    /** The focused row with [CONTEXT_ROWS] above it. */
+    private fun placeFocus() {
+        top = ((focus?.row ?: 0) - CONTEXT_ROWS).coerceAtLeast(0)
+        layoutManager.scrollToPositionWithOffset(top, 0)
+    }
+
     private fun visibleRows(): Int = if (rows.height > 0) (rows.height / rowHeight).coerceAtLeast(1) else FALLBACK_ROWS
 
     private fun scrollToFocus() {
@@ -316,16 +335,26 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
             val playing = if (it.id == playingId) "  ▶ playing" else ""
             "${it.number}  ${it.name}$favourite$playing"
         }.orEmpty()
+        descriptionWithoutCredits = null
         if (programme == null) {
             title.text = if (channel == null) "" else noGuide
             listOf(time, meta, description).forEach { it.text = "" }
             return
         }
         title.text = programme.title
-        time.text = "${formats.day(programme.start)} · ${formats.span(programme)} · ${formats.remaining(programme, now)}"
+        time.text = formats.schedule(programme, now)
         meta.text = formats.details(programme)
         meta.visibility = if (meta.text.isEmpty()) View.GONE else View.VISIBLE
-        description.text = listOfNotNull(programme.description, formats.credits(programme)).joinToString("\n\n")
+        val credits = formats.credits(programme)
+        description.text = listOfNotNull(programme.description, credits).joinToString("\n\n")
+        if (credits != null) descriptionWithoutCredits = programme.description
+    }
+
+    /** Ends in an ellipsis or short of its text, once laid out with its line limit. */
+    private fun TextView.isCut(): Boolean {
+        val lines = layout ?: return false
+        val last = lines.lineCount - 1
+        return last >= 0 && (lines.getEllipsisCount(last) > 0 || lines.getLineEnd(last) < lines.text.length)
     }
 
     private fun placeVideo(inCorner: Boolean) {
