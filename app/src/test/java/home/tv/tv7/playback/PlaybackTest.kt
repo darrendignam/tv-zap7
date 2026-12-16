@@ -1,6 +1,7 @@
 package home.tv.tv7.playback
 
 import androidx.media3.common.PlaybackException
+import home.tv.tv7.XmlStrings
 import home.tv.tv7.data.Channel
 import home.tv.tv7.data.FullHdVariant
 import org.junit.Assert.assertEquals
@@ -101,19 +102,20 @@ class FailureTest {
 }
 
 class StatusTextTest {
+    private val statusText = StatusText(XmlStrings())
     private val hls = Stream("id", "https://hls", Transport.HLS, false)
     private val multicast = Stream("id", "udp://233.50.230.80:5000", Transport.MULTICAST, false)
 
     @Test
     fun playingAndLoadingShowNoText() {
-        assertNull(StatusText.of(PlaybackStatus.Playing(hls), true))
-        assertNull(StatusText.of(PlaybackStatus.Loading(hls), true))
+        assertNull(statusText.of(PlaybackStatus.Playing(hls), true))
+        assertNull(statusText.of(PlaybackStatus.Loading(hls), true))
     }
 
     @Test
     fun noMulticastDataPointsToIgmpAndOnlyOffersHlsWhereItExists() {
-        val withHls = StatusText.of(PlaybackStatus.WaitingForData(multicast, 7_000), channelHasHls = true)!!
-        val multicastOnly = StatusText.of(PlaybackStatus.WaitingForData(multicast, 7_000), channelHasHls = false)!!
+        val withHls = statusText.of(PlaybackStatus.WaitingForData(multicast, 7_000), channelHasHls = true)!!
+        val multicastOnly = statusText.of(PlaybackStatus.WaitingForData(multicast, 7_000), channelHasHls = false)!!
         println("$withHls\n$multicastOnly")
         assertTrue(withHls.contains("IGMP") && withHls.contains("Prefer multicast off"))
         assertFalse(multicastOnly.contains("Prefer multicast"))
@@ -121,8 +123,8 @@ class StatusTextTest {
 
     @Test
     fun retryNamesTheDelayAndFromTheSecondHlsFailureTheRemedy() {
-        val first = StatusText.of(PlaybackStatus.Retrying(hls, Failure.STALLED, 1, 1_000), true)!!
-        val second = StatusText.of(PlaybackStatus.Retrying(hls, Failure.STALLED, 2, 2_000), true)!!
+        val first = statusText.of(PlaybackStatus.Retrying(hls, Failure.STALLED, 1, 1_000), true)!!
+        val second = statusText.of(PlaybackStatus.Retrying(hls, Failure.STALLED, 2, 2_000), true)!!
         println("$first\n$second")
         assertEquals("The picture stopped. Retrying in 1 s (attempt 1).", first)
         assertEquals("The picture stopped. Prefer multicast (▶ menu) may help. Retrying in 2 s (attempt 2).", second)
@@ -130,23 +132,24 @@ class StatusTextTest {
 }
 
 class TrackLabelsTest {
+    private val labels = TrackLabels(XmlStrings())
     @Test
     fun languagesByNameAndSpecialCodesByMeaning() {
-        assertEquals("German", TrackLabels.language("de"))
-        assertEquals("German", TrackLabels.language("deu"))
-        assertEquals("Audio description", TrackLabels.language("NAR"))
-        assertEquals("Audio description", TrackLabels.language("qad"))
-        assertEquals("Original audio", TrackLabels.language("qaa"))
-        assertEquals("Multiple languages", TrackLabels.language("mul"))
-        assertNull(TrackLabels.language("und"))
-        assertEquals("unknown code shown as sent", "QKS", TrackLabels.language("qks"))
+        assertEquals("German", labels.language("de"))
+        assertEquals("German", labels.language("deu"))
+        assertEquals("Audio description", labels.language("NAR"))
+        assertEquals("Audio description", labels.language("qad"))
+        assertEquals("Original audio", labels.language("qaa"))
+        assertEquals("Multiple languages", labels.language("mul"))
+        assertNull(labels.language("und"))
+        assertEquals("unknown code shown as sent", "QKS", labels.language("qks"))
     }
 
     @Test
     fun audioLabelCombinesLanguageCodecAndLayout() {
-        assertEquals("German · MPEG audio · stereo", TrackLabels.audio("de", "audio/mpeg-L2", 2))
-        assertEquals("English · Dolby Digital · 5.1", TrackLabels.audio("en", "audio/ac3", 6))
-        assertEquals("Unknown language · AAC", TrackLabels.audio(null, "audio/mp4a-latm", -1))
+        assertEquals("German · MPEG audio · stereo", labels.audio("de", "audio/mpeg-L2", 2))
+        assertEquals("English · Dolby Digital · 5.1", labels.audio("en", "audio/ac3", 6))
+        assertEquals("Unknown language · AAC", labels.audio(null, "audio/mp4a-latm", -1))
     }
 
     @Test
@@ -170,15 +173,15 @@ class TrackLabelsTest {
 
     @Test
     fun subtitleKinds() {
-        assertEquals("French · DVB", TrackLabels.subtitle("fr", "application/dvbsubs", null))
-        assertEquals("German · Teletext", TrackLabels.subtitle("de", "application/vnd.dvb.teletext", null))
+        assertEquals("French · DVB", labels.subtitle("fr", "application/dvbsubs", null))
+        assertEquals("German · Teletext", labels.subtitle("de", "application/vnd.dvb.teletext", null))
     }
 
     @Test
     fun captionsWithoutALanguageAreNamedByKind() {
-        assertEquals("HLS captions as Media3 1.4 exposes them", "Closed captions", TrackLabels.subtitle(null, "application/x-media3-cues", "application/cea-608"))
-        assertEquals("Closed captions", TrackLabels.subtitle("und", "application/cea-608", null))
-        assertEquals("Subtitles", TrackLabels.subtitle(null, "text/vtt", null))
+        assertEquals("HLS captions as Media3 1.4 exposes them", "Closed captions", labels.subtitle(null, "application/x-media3-cues", "application/cea-608"))
+        assertEquals("Closed captions", labels.subtitle("und", "application/cea-608", null))
+        assertEquals("Subtitles", labels.subtitle(null, "text/vtt", null))
     }
 }
 

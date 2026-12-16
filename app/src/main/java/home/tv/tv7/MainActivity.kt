@@ -57,7 +57,10 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
     private val scope = MainScope()
     private val handler = Handler(Looper.getMainLooper())
     private val clock: Clock = Clock.systemUTC()
-    private val formats = Formats(ZoneId.systemDefault())
+    private val strings: Strings by lazy { ResourceStrings(resources) }
+    private val formats by lazy { Formats(ZoneId.systemDefault(), strings) }
+    private val trackLabels by lazy { TrackLabels(strings) }
+    private val statusMessages by lazy { StatusText(strings) }
 
     private lateinit var settings: Settings
     private lateinit var api: Init7Api
@@ -185,7 +188,7 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
             applyLineup(result.channels)
         } catch (failure: Init7Exception) {
             lineupRetryAfter = clock.instant().plus(LINEUP_RETRY)
-            if (channels.isEmpty()) lineupMessage = "${describe(failure)} Trying again in ${LINEUP_RETRY.seconds} s."
+            if (channels.isEmpty()) lineupMessage = getString(R.string.lineup_retry, describe(failure), LINEUP_RETRY.seconds)
         } finally {
             loadingLineup = false
             renderStatus()
@@ -233,7 +236,7 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
     }
 
     private fun reloadAll() {
-        showToast("Reloading channels and guide")
+        showToast(getString(R.string.reloading))
         scope.launch { loadLineup(force = true) }
         loadGuideIfStale(force = true)
     }
@@ -300,9 +303,9 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
             return
         }
         numberName.text = when {
-            number == null -> "No channel"
-            channel == null -> "No channel $number"
-            else -> "${channel.name} is not a favourite"
+            number == null -> getString(R.string.no_channel)
+            channel == null -> getString(R.string.no_channel_number, number)
+            else -> getString(R.string.not_a_favourite, channel.name)
         }
         handler.postDelayed(hideNumberBox, NOT_FOUND_MS)
     }
@@ -365,7 +368,7 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_GUIDE -> openGuide()
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MENU -> openMenu()
             KeyEvent.KEYCODE_INFO -> toggleInfo()
-            KeyEvent.KEYCODE_LAST_CHANNEL -> previous?.let { tune(it, announce = true) } ?: showToast("No previous channel")
+            KeyEvent.KEYCODE_LAST_CHANNEL -> previous?.let { tune(it, announce = true) } ?: showToast(getString(R.string.no_previous_channel))
             KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK -> cycleAudio()
             KeyEvent.KEYCODE_CAPTIONS -> toggleSubtitles()
             else -> return false
@@ -487,23 +490,26 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         }
 
     private fun audioLabel(choice: TrackChoice) =
-        TrackLabels.audio(choice.format.language, choice.format.sampleMimeType, choice.format.channelCount)
+        trackLabels.audio(choice.format.language, choice.format.sampleMimeType, choice.format.channelCount)
+
+    private fun subtitleLabel(choice: TrackChoice) =
+        trackLabels.subtitle(choice.format.language, choice.format.sampleMimeType, choice.format.codecs)
 
     private fun cycleAudio() {
         val audio = trackChoices(C.TRACK_TYPE_AUDIO)
         if (audio.size < 2) {
-            showToast(if (audio.isEmpty()) "No audio track yet" else "Only one audio track")
+            showToast(getString(if (audio.isEmpty()) R.string.no_audio_track else R.string.one_audio_track))
             return
         }
         val next = audio[(audio.indexOfFirst { it.selected } + 1) % audio.size]
         player.selectTrack(next.group, next.index)
-        showToast("Audio: ${audioLabel(next)}")
+        showToast(getString(R.string.audio_chosen, audioLabel(next)))
     }
 
     private fun toggleSubtitles() {
         val text = trackChoices(C.TRACK_TYPE_TEXT)
         when {
-            text.isEmpty() -> showToast("No subtitles on this channel")
+            text.isEmpty() -> showToast(getString(R.string.no_subtitles))
             text.any { it.selected } -> setSubtitles(null)
             else -> setSubtitles(text.first())
         }
@@ -513,10 +519,10 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         settings.subtitles = choice != null
         if (choice == null) {
             player.disableSubtitles()
-            showToast("Subtitles off")
+            showToast(getString(R.string.subtitles_off))
         } else {
             player.selectTrack(choice.group, choice.index)
-            showToast("Subtitles: ${TrackLabels.subtitle(choice.format.language, choice.format.sampleMimeType, choice.format.codecs)}")
+            showToast(getString(R.string.subtitles_chosen, subtitleLabel(choice)))
         }
     }
 
@@ -524,40 +530,42 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         val items = mutableListOf<MenuItem>()
         val audio = trackChoices(C.TRACK_TYPE_AUDIO)
         if (audio.isNotEmpty()) {
-            items += MenuItem.Header("Audio")
+            items += MenuItem.Header(getString(R.string.menu_audio))
             audio.forEach { choice -> items += MenuItem.Option(audioLabel(choice), tick(choice.selected)) { player.selectTrack(choice.group, choice.index) } }
         }
         val text = trackChoices(C.TRACK_TYPE_TEXT)
         if (text.isNotEmpty()) {
-            items += MenuItem.Header("Subtitles")
-            items += MenuItem.Option("Off", tick(text.none { it.selected })) { setSubtitles(null) }
+            items += MenuItem.Header(getString(R.string.menu_subtitles))
+            items += MenuItem.Option(getString(R.string.off), tick(text.none { it.selected })) { setSubtitles(null) }
             text.forEach { choice ->
-                items += MenuItem.Option(TrackLabels.subtitle(choice.format.language, choice.format.sampleMimeType, choice.format.codecs), tick(choice.selected)) { setSubtitles(choice) }
+                items += MenuItem.Option(subtitleLabel(choice), tick(choice.selected)) { setSubtitles(choice) }
             }
         }
         current?.let { channel ->
             items += MenuItem.Header("${channel.number}  ${channel.name}")
-            items += MenuItem.Option("Favourite", if (channel.id in settings.favourites) "★" else "") { onFavouriteToggled(channel) }
+            items += MenuItem.Option(getString(R.string.menu_favourite), if (channel.id in settings.favourites) "★" else "") { onFavouriteToggled(channel) }
         }
-        items += MenuItem.Header("Settings")
-        items += MenuItem.Option("Channels", if (settings.favouritesOnly) "Favourites" else "All") { switchScope() }
-        items += MenuItem.Option("CH+ in the guide", if (settings.channelUpPagesUp) "Page up" else "Page down") {
+        items += MenuItem.Header(getString(R.string.menu_settings))
+        items += MenuItem.Option(getString(R.string.menu_channels), getString(if (settings.favouritesOnly) R.string.tab_favourites else R.string.menu_channels_all)) {
+            switchScope()
+        }
+        items += MenuItem.Option(getString(R.string.menu_channel_up), getString(if (settings.channelUpPagesUp) R.string.menu_page_up else R.string.menu_page_down)) {
             settings.channelUpPagesUp = !settings.channelUpPagesUp
             menu.update(menuItems())
         }
-        items += MenuItem.Option("Prefer multicast", onOff(settings.preferMulticast)) {
+        items += MenuItem.Option(getString(R.string.menu_prefer_multicast), onOff(settings.preferMulticast)) {
             settings.preferMulticast = !settings.preferMulticast
             retune()
             menu.update(menuItems())
         }
-        items += MenuItem.Option("Full HD for SRG channels", onOff(settings.fullHd)) {
+        items += MenuItem.Option(getString(R.string.menu_full_hd), onOff(settings.fullHd)) {
             settings.fullHd = !settings.fullHd
             if (current?.fullHd != null) retune()
             menu.update(menuItems())
         }
-        items += MenuItem.Option("Reload channels and guide", "") { reloadAll() }
+        items += MenuItem.Option(getString(R.string.menu_reload), "") { reloadAll() }
         streamDetails()?.let {
-            items += MenuItem.Header("Stream")
+            items += MenuItem.Header(getString(R.string.menu_stream))
             items += MenuItem.Info(it)
         }
         return items
@@ -565,13 +573,11 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
 
     private fun streamDetails(): String? {
         val stream = player.stream ?: return null
-        val feed = if (stream.fullHd) " · Full HD feed" else ""
-        val lines = mutableListOf(
-            when (stream.transport) {
-                Transport.HLS -> "HLS$feed"
-                Transport.MULTICAST -> "Multicast ${stream.uri.removePrefix("udp://")}$feed"
-            },
-        )
+        val transport = when (stream.transport) {
+            Transport.HLS -> "HLS"
+            Transport.MULTICAST -> "Multicast ${stream.uri.removePrefix("udp://")}"
+        }
+        val lines = mutableListOf(listOfNotNull(transport, getString(R.string.stream_full_hd_feed).takeIf { stream.fullHd }).joinToString(" · "))
         videoFormat?.let { format ->
             lines += listOfNotNull(
                 TrackLabels.videoCodec(format.sampleMimeType),
@@ -585,7 +591,7 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
 
     private fun tick(selected: Boolean) = if (selected) "✓" else ""
 
-    private fun onOff(on: Boolean) = if (on) "On" else "Off"
+    private fun onOff(on: Boolean) = getString(if (on) R.string.on else R.string.off)
 
     // Status
 
@@ -594,10 +600,10 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         val message = accessMessage ?: lineupMessage
         val (text, spinner) = when {
             message != null -> message to false
-            channels.isEmpty() -> "Loading channels…" to loadingLineup
+            channels.isEmpty() -> getString(R.string.loading_channels) to loadingLineup
             state == null || state is PlaybackStatus.Playing -> null to false
             state is PlaybackStatus.Loading -> null to true
-            else -> StatusText.of(state, current?.hlsUri != null) to true
+            else -> statusMessages.of(state, current?.hlsUri != null) to true
         }
         status.visibility = if (text == null && !spinner) View.GONE else View.VISIBLE
         statusSpinner.visibility = if (spinner) View.VISIBLE else View.GONE
@@ -606,10 +612,10 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
     }
 
     private fun describe(failure: Init7Exception): String = when (failure) {
-        is Init7Exception.NotAllowed -> "This connection is not an Init7 line. TV7 only plays on an Init7 Internet connection."
-        is Init7Exception.Unreachable -> "Cannot reach Init7. Check the network."
-        is Init7Exception.HttpStatus -> "Init7 answered with HTTP ${failure.code}."
-        is Init7Exception.BadResponse -> "Init7 sent an answer TV7 cannot read."
+        is Init7Exception.NotAllowed -> getString(R.string.init7_not_allowed)
+        is Init7Exception.Unreachable -> getString(R.string.init7_unreachable)
+        is Init7Exception.HttpStatus -> getString(R.string.init7_http_status, failure.code)
+        is Init7Exception.BadResponse -> getString(R.string.init7_bad_response)
     }
 
     // Listeners
@@ -643,7 +649,7 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
 
     override fun onFavouriteToggled(channel: Channel) {
         val added = settings.toggleFavourite(channel.id)
-        showToast(if (added) "${channel.name} added to favourites" else "${channel.name} removed from favourites")
+        showToast(getString(if (added) R.string.favourite_added else R.string.favourite_removed, channel.name))
         refreshOverlays()
     }
 

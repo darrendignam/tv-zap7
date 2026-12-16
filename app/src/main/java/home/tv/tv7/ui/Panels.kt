@@ -128,6 +128,7 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
     private val description: TextView = root.findViewById(R.id.detail_description)
     private val hint: TextView = root.findViewById(R.id.guide_hint)
     private val noGuide: String = root.context.getString(R.string.no_guide)
+    private val playingLabel: String = root.context.getString(R.string.guide_playing)
     private val resources = root.resources
     private val rowHeight = resources.getDimensionPixelSize(R.dimen.guide_row_height)
     private val adapter = GuideRowAdapter(logos, formats)
@@ -333,7 +334,7 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
         val playing = channel != null && channel.id == playingId
         channelLine.text = channel?.let {
             val favourite = if (it.id in favourites) "  ★" else ""
-            "${it.number}  ${it.name}$favourite${if (playing) "  ▶ playing" else ""}"
+            "${it.number}  ${it.name}$favourite${if (playing) "  $playingLabel" else ""}"
         }.orEmpty()
         hint.setText(if (playing) R.string.guide_hint_full_screen else R.string.guide_hint_play)
         descriptionWithoutCredits = null
@@ -382,6 +383,7 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
 data class StreamBadges(val resolution: String?, val videoCodec: String?, val transport: String?)
 
 class Banner(root: View, private val logos: LogoLoader, private val formats: Formats) {
+    private val context = root.context
     private val panel: View = root.findViewById(R.id.banner)
     private val logo: ImageView = root.findViewById(R.id.banner_logo)
     private val number: TextView = root.findViewById(R.id.banner_number)
@@ -414,7 +416,7 @@ class Banner(root: View, private val logos: LogoLoader, private val formats: For
             left.text = formats.remaining(current, at)
         }
         val following = guide.next(channel.id, at)
-        next.text = following?.let { "Next  ${formats.time(it.start)}  ${it.title}" }.orEmpty()
+        next.text = following?.let { context.getString(R.string.banner_next, formats.time(it.start), it.title) }.orEmpty()
         next.visibility = if (following == null) View.GONE else View.VISIBLE
         val details = current?.let { listOfNotNull(formats.details(it).takeIf(String::isNotEmpty), it.description).joinToString("\n") }
         description.text = details.orEmpty()

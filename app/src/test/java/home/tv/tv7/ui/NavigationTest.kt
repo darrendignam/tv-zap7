@@ -1,6 +1,7 @@
 package home.tv.tv7.ui
 
 import android.view.KeyEvent
+import home.tv.tv7.XmlStrings
 import home.tv.tv7.data.Channel
 import home.tv.tv7.data.Credit
 import home.tv.tv7.data.Programme
@@ -139,7 +140,7 @@ class GuidePagingTest {
 }
 
 class FormatsTest {
-    private val formats = Formats(ZoneId.of("Europe/Zurich"))
+    private val formats = Formats(ZoneId.of("Europe/Zurich"), XmlStrings())
     private val programme = Programme(
         id = "p", channelId = "c",
         start = Instant.parse("2026-12-14T19:10:00Z"), stop = Instant.parse("2026-12-14T20:10:00Z"),

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TV7</string>
+    <!-- The language of this file, for the names of audio and subtitle languages. -->
+    <string name="language_tag">en</string>
+
+    <!-- Channel list and guide -->
     <string name="tab_all">All channels</string>
     <string name="tab_favourites">Favourites</string>
     <string name="list_hint">◀ ▶ All channels or Favourites · Hold OK to add or remove a favourite</string>
@@ -8,6 +12,110 @@
     <string name="guide_no_favourites">No favourites yet. Press ◀ for all channels, then hold OK on a channel to add it.</string>
     <string name="guide_hint_play">OK play in the corner · Hold OK favourite · CH+ CH− page</string>
     <string name="guide_hint_full_screen">OK full screen · Hold OK favourite · CH+ CH− page</string>
-    <string name="menu_title">Menu</string>
+    <string name="guide_playing">▶ playing</string>
     <string name="no_guide">No guide data for this channel.</string>
+    <string name="banner_next">"Next  %1$s  %2$s"</string>
+
+    <!-- Dates and times: day name, day of the month, month name -->
+    <string name="format_day">%1$s %2$d %3$s</string>
+    <string-array name="weekdays">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+    <string-array name="months">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string name="starts_in">Starts in %1$s</string>
+    <string name="time_left">%1$s left</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+
+    <!-- Programme details -->
+    <string name="age_rating">Age %1$s+</string>
+    <string name="subtitles">Subtitles</string>
+    <!-- A role in the credits, then the names -->
+    <string name="credit_line">%1$s: %2$s</string>
+    <string name="credit_with">With</string>
+
+    <!-- Tracks -->
+    <string name="audio_description">Audio description</string>
+    <string name="original_audio">Original audio</string>
+    <string name="multiple_languages">Multiple languages</string>
+    <string name="unknown_language">Unknown language</string>
+    <string name="mono">mono</string>
+    <string name="stereo">stereo</string>
+    <string name="audio_channels">%1$d ch</string>
+    <string name="teletext">Teletext</string>
+    <string name="closed_captions">Closed captions</string>
+    <string name="no_audio_track">No audio track yet</string>
+    <string name="one_audio_track">Only one audio track</string>
+    <string name="audio_chosen">Audio: %1$s</string>
+    <string name="no_subtitles">No subtitles on this channel</string>
+    <string name="subtitles_off">Subtitles off</string>
+    <string name="subtitles_chosen">Subtitles: %1$s</string>
+
+    <!-- Menu -->
+    <string name="menu_title">Menu</string>
+    <string name="menu_audio">Audio</string>
+    <string name="menu_subtitles">Subtitles</string>
+    <string name="menu_favourite">Favourite</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_channels">Channels</string>
+    <string name="menu_channels_all">All</string>
+    <string name="menu_channel_up">CH+ in the guide</string>
+    <string name="menu_page_up">Page up</string>
+    <string name="menu_page_down">Page down</string>
+    <string name="menu_prefer_multicast">Prefer multicast</string>
+    <string name="menu_full_hd">Full HD for SRG channels</string>
+    <string name="menu_reload">Reload channels and guide</string>
+    <string name="menu_stream">Stream</string>
+    <string name="stream_full_hd_feed">Full HD feed</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+
+    <!-- Messages -->
+    <string name="reloading">Reloading channels and guide</string>
+    <string name="no_channel">No channel</string>
+    <string name="no_channel_number">No channel %1$d</string>
+    <string name="not_a_favourite">%1$s is not a favourite</string>
+    <string name="no_previous_channel">No previous channel</string>
+    <string name="favourite_added">%1$s added to favourites</string>
+    <string name="favourite_removed">%1$s removed from favourites</string>
+    <string name="loading_channels">Loading channels…</string>
+    <!-- What went wrong, then the seconds until the next try -->
+    <string name="lineup_retry">%1$s Trying again in %2$d s.</string>
+    <string name="init7_not_allowed">This connection is not an Init7 line. TV7 only plays on an Init7 Internet connection.</string>
+    <string name="init7_unreachable">Cannot reach Init7. Check the network.</string>
+    <string name="init7_http_status">Init7 answered with HTTP %1$d.</string>
+    <string name="init7_bad_response">Init7 sent an answer TV7 cannot read.</string>
+
+    <!-- Playback problems; "Prefer multicast" is the menu setting's name -->
+    <string name="status_network">Network problem.</string>
+    <string name="status_server">Init7\'s stream server did not answer.</string>
+    <string name="status_stalled">The picture stopped.</string>
+    <string name="status_ended">The stream ended.</string>
+    <string name="status_decoder">The TV could not decode this stream.</string>
+    <string name="status_failed">The stream failed.</string>
+    <string name="status_try_multicast">Prefer multicast (▶ menu) may help.</string>
+    <!-- The problem, the seconds until the next try, the number of the try -->
+    <string name="status_retrying">%1$s Retrying in %2$d s (attempt %3$d).</string>
+    <string name="status_no_multicast_data">No multicast data yet. Check that the router passes IGMP.</string>
+    <string name="status_try_hls">Or turn Prefer multicast off (▶ menu).</string>
 </resources>

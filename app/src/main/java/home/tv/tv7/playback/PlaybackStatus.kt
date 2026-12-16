@@ -1,6 +1,8 @@
 package home.tv.tv7.playback
 
 import androidx.media3.common.PlaybackException
+import home.tv.tv7.R
+import home.tv.tv7.Strings
 
 enum class Failure {
     NO_DATA, NETWORK, SERVER, STALLED, ENDED, DECODER, OTHER;
@@ -30,28 +32,28 @@ sealed interface PlaybackStatus {
 }
 
 /** Messages point to a remedy and never apply it: the transport only changes when the owner says so. */
-object StatusText {
+class StatusText(private val strings: Strings) {
     fun of(status: PlaybackStatus, channelHasHls: Boolean): String? = when (status) {
         is PlaybackStatus.Loading, is PlaybackStatus.Playing -> null
         is PlaybackStatus.WaitingForData -> noMulticastData(channelHasHls)
         is PlaybackStatus.Retrying -> {
             val reason = when (status.failure) {
                 Failure.NO_DATA -> noMulticastData(channelHasHls)
-                Failure.NETWORK -> "Network problem."
-                Failure.SERVER -> "Init7's stream server did not answer."
-                Failure.STALLED -> "The picture stopped."
-                Failure.ENDED -> "The stream ended."
-                Failure.DECODER -> "The TV could not decode this stream."
-                Failure.OTHER -> "The stream failed."
+                Failure.NETWORK -> strings.get(R.string.status_network)
+                Failure.SERVER -> strings.get(R.string.status_server)
+                Failure.STALLED -> strings.get(R.string.status_stalled)
+                Failure.ENDED -> strings.get(R.string.status_ended)
+                Failure.DECODER -> strings.get(R.string.status_decoder)
+                Failure.OTHER -> strings.get(R.string.status_failed)
             }
-            val hint = if (status.stream.transport == Transport.HLS && status.attempt >= 2) " Prefer multicast (▶ menu) may help." else ""
+            val hint = strings.get(R.string.status_try_multicast).takeIf { status.stream.transport == Transport.HLS && status.attempt >= 2 }
             val seconds = (status.delayMs + 999) / 1000
-            "$reason$hint Retrying in $seconds s (attempt ${status.attempt})."
+            strings.get(R.string.status_retrying, listOfNotNull(reason, hint).joinToString(" "), seconds, status.attempt)
         }
     }
 
-    private fun noMulticastData(channelHasHls: Boolean): String {
-        val alternative = if (channelHasHls) " Or turn Prefer multicast off (▶ menu)." else ""
-        return "No multicast data yet. Check that the router passes IGMP.$alternative"
-    }
+    private fun noMulticastData(channelHasHls: Boolean): String = listOfNotNull(
+        strings.get(R.string.status_no_multicast_data),
+        strings.get(R.string.status_try_hls).takeIf { channelHasHls },
+    ).joinToString(" ")
 }
