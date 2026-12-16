@@ -25,6 +25,11 @@ class Settings(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(FAVOURITES_ONLY, false)
         set(value) = prefs.edit().putBoolean(FAVOURITES_ONLY, value).apply()
 
+    /** In the guide, CH+ pages up the screen, towards lower numbers; off, it pages down. */
+    var channelUpPagesUp: Boolean
+        get() = prefs.getBoolean(CHANNEL_UP_PAGES_UP, true)
+        set(value) = prefs.edit().putBoolean(CHANNEL_UP_PAGES_UP, value).apply()
+
     val favourites: Set<String>
         get() = prefs.getStringSet(FAVOURITES, emptySet()).orEmpty()
 
@@ -44,5 +49,6 @@ class Settings(private val prefs: SharedPreferences) {
         const val LAST_CHANNEL = "last_channel"
         const val FAVOURITES_ONLY = "favourites_only"
         const val FAVOURITES = "favourites"
+        const val CHANNEL_UP_PAGES_UP = "channel_up_pages_up"
     }
 }

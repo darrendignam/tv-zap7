@@ -541,6 +541,10 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         }
         items += MenuItem.Header("Settings")
         items += MenuItem.Option("Channels", if (settings.favouritesOnly) "Favourites" else "All") { switchScope() }
+        items += MenuItem.Option("CH+ in the guide", if (settings.channelUpPagesUp) "Page up" else "Page down") {
+            settings.channelUpPagesUp = !settings.channelUpPagesUp
+            menu.update(menuItems())
+        }
         items += MenuItem.Option("Prefer multicast", onOff(settings.preferMulticast)) {
             settings.preferMulticast = !settings.preferMulticast
             retune()
@@ -646,6 +650,8 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
     override fun onScopeSwitched() = switchScope()
 
     override fun now(): Instant = clock.instant()
+
+    override fun channelUpPagesUp(): Boolean = settings.channelUpPagesUp
 
     private companion object {
         const val PREFERENCES = "tv7"

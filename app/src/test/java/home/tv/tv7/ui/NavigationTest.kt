@@ -1,5 +1,6 @@
 package home.tv.tv7.ui
 
+import android.view.KeyEvent
 import home.tv.tv7.data.Channel
 import home.tv.tv7.data.Credit
 import home.tv.tv7.data.Programme
@@ -74,6 +75,34 @@ class NumberEntryTest {
     @Test
     fun onlyDigits() {
         assertThrows(IllegalArgumentException::class.java) { NumberEntry(3).type(10) }
+    }
+}
+
+class GuidePagingTest {
+    @Test
+    fun channelUpPagesUpTheScreenByDefault() {
+        assertEquals(GuidePaging.UP, GuidePaging.direction(KeyEvent.KEYCODE_CHANNEL_UP, channelUpPagesUp = true))
+        assertEquals(GuidePaging.DOWN, GuidePaging.direction(KeyEvent.KEYCODE_CHANNEL_DOWN, channelUpPagesUp = true))
+    }
+
+    @Test
+    fun swappedChannelKeysPageTheOtherWay() {
+        assertEquals(GuidePaging.DOWN, GuidePaging.direction(KeyEvent.KEYCODE_CHANNEL_UP, channelUpPagesUp = false))
+        assertEquals(GuidePaging.UP, GuidePaging.direction(KeyEvent.KEYCODE_CHANNEL_DOWN, channelUpPagesUp = false))
+    }
+
+    @Test
+    fun pageKeysKeepTheirDirectionEitherWay() {
+        for (channelUpPagesUp in listOf(true, false)) {
+            assertEquals("Page Up, swap $channelUpPagesUp", GuidePaging.UP, GuidePaging.direction(KeyEvent.KEYCODE_PAGE_UP, channelUpPagesUp))
+            assertEquals("Page Down, swap $channelUpPagesUp", GuidePaging.DOWN, GuidePaging.direction(KeyEvent.KEYCODE_PAGE_DOWN, channelUpPagesUp))
+        }
+    }
+
+    @Test
+    fun otherKeysDoNotPage() {
+        assertNull(GuidePaging.direction(KeyEvent.KEYCODE_DPAD_DOWN, channelUpPagesUp = true))
+        assertNull(GuidePaging.direction(KeyEvent.KEYCODE_DPAD_CENTER, channelUpPagesUp = false))
     }
 }
 

@@ -109,6 +109,7 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
         fun onFavouriteToggled(channel: Channel)
         fun onScopeSwitched()
         fun now(): Instant
+        fun channelUpPagesUp(): Boolean
     }
 
     private val panel: View = root.findViewById(R.id.guide_panel)
@@ -205,9 +206,10 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
             KeyEvent.KEYCODE_DPAD_DOWN -> toRow(current, current.row + 1)
             KeyEvent.KEYCODE_DPAD_LEFT -> GuideNavigation.previous(current, programmesAt(current.row), now)
             KeyEvent.KEYCODE_DPAD_RIGHT -> GuideNavigation.next(current, programmesAt(current.row), now)
-            KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_DOWN -> toRow(current, current.row + visibleRows())
-            KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_UP -> toRow(current, current.row - visibleRows())
-            else -> return false
+            else -> {
+                val page = pageDirection(keyCode) ?: return false
+                toRow(current, current.row + page * visibleRows())
+            }
         }
         if (moved != null) {
             focus = moved
@@ -259,15 +261,18 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
     }
 
     private fun tabsKey(keyCode: Int): Boolean {
-        when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT -> if (favouritesOnly) listener.onScopeSwitched()
-            KeyEvent.KEYCODE_DPAD_RIGHT -> if (!favouritesOnly) listener.onScopeSwitched()
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_DOWN -> leaveTabs()
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_UP -> Unit
+        val page = pageDirection(keyCode)
+        when {
+            keyCode == KeyEvent.KEYCODE_DPAD_LEFT -> if (favouritesOnly) listener.onScopeSwitched()
+            keyCode == KeyEvent.KEYCODE_DPAD_RIGHT -> if (!favouritesOnly) listener.onScopeSwitched()
+            keyCode == KeyEvent.KEYCODE_DPAD_DOWN || page == GuidePaging.DOWN -> leaveTabs()
+            keyCode == KeyEvent.KEYCODE_DPAD_UP || page == GuidePaging.UP -> Unit
             else -> return false
         }
         return true
     }
+
+    private fun pageDirection(keyCode: Int): Int? = GuidePaging.direction(keyCode, listener.channelUpPagesUp())
 
     private fun enterTabs(): Boolean {
         onTabs = true

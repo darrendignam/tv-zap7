@@ -1,5 +1,6 @@
 package home.tv.tv7.ui
 
+import android.view.KeyEvent
 import home.tv.tv7.data.Channel
 
 object ChannelCursor {
@@ -46,5 +47,20 @@ class NumberEntry(private val maxDigits: Int) {
 
     companion object {
         fun forChannelCount(count: Int): NumberEntry = NumberEntry(count.coerceAtLeast(1).toString().length)
+    }
+}
+
+/** Which way the guide's paging keys move: Page Up and Page Down as named, CH+ up the screen unless swapped. */
+object GuidePaging {
+    const val UP = -1
+    const val DOWN = 1
+
+    /** [UP] or [DOWN] a page, or null for a key that does not page. */
+    fun direction(keyCode: Int, channelUpPagesUp: Boolean): Int? = when (keyCode) {
+        KeyEvent.KEYCODE_PAGE_UP -> UP
+        KeyEvent.KEYCODE_PAGE_DOWN -> DOWN
+        KeyEvent.KEYCODE_CHANNEL_UP -> if (channelUpPagesUp) UP else DOWN
+        KeyEvent.KEYCODE_CHANNEL_DOWN -> if (channelUpPagesUp) DOWN else UP
+        else -> null
     }
 }
