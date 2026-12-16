@@ -630,6 +630,13 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         tune(channel, announce = true)
     }
 
+    override fun onChannelPreviewed(channel: Channel) = tune(channel, announce = false)
+
+    override fun onFullScreen(channel: Channel) {
+        closeOverlays()
+        showBanner(channel)
+    }
+
     override fun onFavouriteToggled(channel: Channel) {
         val added = settings.toggleFavourite(channel.id)
         showToast(if (added) "${channel.name} added to favourites" else "${channel.name} removed from favourites")

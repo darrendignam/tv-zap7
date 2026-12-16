@@ -104,7 +104,8 @@ class MenuPanel(root: View) {
  */
 class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, private val listener: Listener) {
     interface Listener {
-        fun onChannelChosen(channel: Channel)
+        fun onChannelPreviewed(channel: Channel)
+        fun onFullScreen(channel: Channel)
         fun onFavouriteToggled(channel: Channel)
         fun onScopeSwitched()
         fun now(): Instant
@@ -124,6 +125,7 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
     private val time: TextView = root.findViewById(R.id.detail_time)
     private val meta: TextView = root.findViewById(R.id.detail_meta)
     private val description: TextView = root.findViewById(R.id.detail_description)
+    private val hint: TextView = root.findViewById(R.id.guide_hint)
     private val noGuide: String = root.context.getString(R.string.no_guide)
     private val resources = root.resources
     private val rowHeight = resources.getDimensionPixelSize(R.dimen.guide_row_height)
@@ -214,9 +216,11 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
         return true
     }
 
-    /** OK: watch the focused channel; on the tabs, back to the grid. */
+    /** OK: the focused channel plays in the corner, and full screen once it plays there; on the tabs, back to the grid. */
     fun choose() {
-        if (onTabs) leaveTabs() else focusedChannel()?.let(listener::onChannelChosen)
+        if (onTabs) return leaveTabs()
+        val channel = focusedChannel() ?: return
+        if (channel.id == playingId) listener.onFullScreen(channel) else listener.onChannelPreviewed(channel)
     }
 
     /** Hold OK: the focused channel in or out of the favourites. */
@@ -330,11 +334,12 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
     private fun showDetails() {
         val channel = focusedChannel()
         val programme = focus?.programme
+        val playing = channel != null && channel.id == playingId
         channelLine.text = channel?.let {
             val favourite = if (it.id in favourites) "  ★" else ""
-            val playing = if (it.id == playingId) "  ▶ playing" else ""
-            "${it.number}  ${it.name}$favourite$playing"
+            "${it.number}  ${it.name}$favourite${if (playing) "  ▶ playing" else ""}"
         }.orEmpty()
+        hint.setText(if (playing) R.string.guide_hint_full_screen else R.string.guide_hint_play)
         descriptionWithoutCredits = null
         if (programme == null) {
             title.text = if (channel == null) "" else noGuide

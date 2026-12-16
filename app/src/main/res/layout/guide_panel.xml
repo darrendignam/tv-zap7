@@ -159,13 +159,14 @@
             android:textSize="15sp" />
 
         <TextView
+            android:id="@+id/guide_hint"
             style="@style/Text.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="8dp"
             android:maxLines="1"
-            android:text="@string/guide_hint"
+            android:text="@string/guide_hint_play"
             android:textSize="12sp" />
 
         <Space

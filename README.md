@@ -16,7 +16,7 @@ TV7 works only on an Init7 internet connection. The TV7 API grants access by the
 - **Full HD:** the SRG channels' 1080p50 HEVC feeds are used where available. This can be turned off in the menu.
 - **Info banner:** now and next, a progress bar, and stream badges (resolution, codec, transport). Info expands it to the programme description.
 - **Channel list:** all channels or favourites, with what is on now. Hold OK on a channel to add or remove a favourite.
-- **Guide:** a grid of channels and the next six hours, 90 minutes on screen at a time, with the focused programme's episode, genre, age rating, description and credits where the guide provides them. The channel playing carries on in the bottom right corner while you browse.
+- **Guide:** a grid of channels and the next six hours, 90 minutes on screen at a time, with the focused programme's episode, genre, age rating, description and credits where the guide provides them. The channel playing carries on in the bottom right corner while you browse, and OK tries another channel there before you go full screen.
 - **Favourites:** the channel list, the guide and CH+/CH- show all channels or only the favourites. Switch in the list (Left/Right), on the guide's tabs (Up from the top row, then Left/Right) or in the menu (*Channels*).
 - **Audio and subtitles:** choose the audio track and subtitles (DVB subtitles and closed captions). Audio description tracks are skipped unless chosen.
 - **Recovery:** retries with backoff and detects stalls. A status line says what is wrong, for example when the router does not pass multicast.
@@ -29,7 +29,7 @@ TV7 works only on an Init7 internet connection. The TV7 API grants access by the
 | Up / Down, CH+ / CH- | Previous or next channel |
 | 0-9 | Channel number |
 | OK | Channel list (hold OK on a channel to add or remove a favourite; Left/Right switch between All and Favourites) |
-| Left, Guide | Guide (arrows move through the grid, CH+/CH- page, 0-9 jump to a channel, OK watches, hold OK adds or removes a favourite; Up from the top row reaches the All / Favourites tabs) |
+| Left, Guide | Guide (arrows move through the grid, CH+/CH- page, 0-9 jump to a channel, OK plays the channel in the corner and OK again goes full screen, hold OK adds or removes a favourite; Up from the top row reaches the All / Favourites tabs) |
 | Right, Menu | Menu: audio, subtitles, favourite, all channels or favourites, settings, stream details |
 | Info | Expanded banner with programme details |
 | Last channel, Audio track, Captions | The same actions, where the remote has these keys |
