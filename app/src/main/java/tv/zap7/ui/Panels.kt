@@ -44,11 +44,8 @@ class ChannelListPanel(root: View, logos: LogoLoader, listener: Listener) {
         rows.focusPosition(adapter.positionOf(focusId).coerceAtLeast(0).takeIf { channels.isNotEmpty() } ?: -1)
     }
 
-    /** False when the channel is not in the list, as when zapping through all channels with no favourites. */
-    fun focusChannel(channelId: String): Boolean {
-        val position = adapter.positionOf(channelId)
-        rows.focusPosition(position)
-        return position >= 0
+    fun focusChannel(channelId: String) {
+        rows.focusPosition(adapter.positionOf(channelId))
     }
 
     /** New contents with the focus kept on the same row, or the nearest one left when rows went away. */

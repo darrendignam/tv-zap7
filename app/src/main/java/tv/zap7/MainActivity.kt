@@ -261,13 +261,14 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
     }
 
     /**
-     * The banner follows every press at once, or the channel list's focus when it is open, as its rows already show
-     * what is on; the stream loads once the presses stop.
+     * The banner follows every press at once; the stream loads once the presses stop. With the channel list open, the
+     * presses step through its own channels and move its focus instead, as its rows already show what is on.
      */
     private fun zap(step: Int) {
-        val target = ChannelCursor.step(zapChannels(), zapTarget ?: current, step) ?: return
+        val inList = channelList.isShown
+        val target = ChannelCursor.step(if (inList) listChannels() else zapChannels(), zapTarget ?: current, step) ?: return
         zapTarget = target
-        if (!channelList.isShown || !channelList.focusChannel(target.id)) showBanner(target)
+        if (inList) channelList.focusChannel(target.id) else showBanner(target)
         handler.removeCallbacks(settleZap)
         handler.postDelayed(settleZap, ZAP_SETTLE_MS)
     }
