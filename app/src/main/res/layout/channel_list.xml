@@ -16,29 +16,27 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <TextView
+        <tv.zap7.ui.LedText
             android:id="@+id/tab_all"
-            style="@style/Text"
+            style="@style/Text.Led"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/tab_underline"
-            android:fontFamily="sans-serif-medium"
             android:paddingBottom="6dp"
             android:text="@string/tab_all"
-            android:textColor="@color/tab_text"
+            android:textColor="@color/tab_led"
             android:textSize="20sp" />
 
-        <TextView
+        <tv.zap7.ui.LedText
             android:id="@+id/tab_favourites"
-            style="@style/Text"
+            style="@style/Text.Led"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
             android:background="@drawable/tab_underline"
-            android:fontFamily="sans-serif-medium"
             android:paddingBottom="6dp"
             android:text="@string/tab_favourites"
-            android:textColor="@color/tab_text"
+            android:textColor="@color/tab_led"
             android:textSize="20sp" />
     </LinearLayout>
 
