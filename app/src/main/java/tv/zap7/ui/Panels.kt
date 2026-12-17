@@ -123,7 +123,6 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
     private val stage: View = root.findViewById(R.id.stage)
     private val tabAll: TextView = root.findViewById(R.id.guide_tab_all)
     private val tabFavourites: TextView = root.findViewById(R.id.guide_tab_favourites)
-    private val day: TextView = root.findViewById(R.id.guide_day)
     private val clock: TextView = root.findViewById(R.id.guide_clock)
     private val ruler: TimeRuler = root.findViewById(R.id.guide_ruler)
     private val rows: RecyclerView = root.findViewById(R.id.guide_rows)
@@ -326,8 +325,7 @@ class GuidePanel(root: View, logos: LogoLoader, private val formats: Formats, pr
     private fun showPage() {
         val first = GuidePaging.pageStart(focus?.row ?: 0, pageSize())
         val state = gridState(first)
-        day.text = formats.day(state.window)
-        clock.text = formats.time(now)
+        clock.text = formats.dayAndTime(now)
         ruler.bind(state.window, state.now, formats)
         adapter.submit(channels.subList(first.coerceAtMost(channels.size), (first + pageSize()).coerceAtMost(channels.size)), state)
     }

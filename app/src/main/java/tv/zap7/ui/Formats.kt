@@ -17,6 +17,9 @@ class Formats(private val zone: ZoneId, private val strings: Strings) {
 
     fun time(at: Instant): String = time.format(at)
 
+    /** The guide's LED display: today's date and the time, read as one clock. */
+    fun dayAndTime(at: Instant): String = "${day(at)} ${time(at)}"
+
     /** Day names from the resources rather than the TV's locale data, which may lack a language such as Romansh. */
     fun day(at: Instant): String {
         val date = at.atZone(zone)

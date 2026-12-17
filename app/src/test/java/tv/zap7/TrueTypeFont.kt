@@ -20,8 +20,15 @@ class TrueTypeFont(file: File) {
         IntArray(metrics) { unsigned16(start + 4 * it) }
     }
 
+    private val unitsPerEm: Int = unsigned16(table("head") + 18)
+
     /** Glyphs past the last metric share its advance, as the format allows. */
     fun advance(codePoint: Int): Int? = glyphs[codePoint]?.let { advances[minOf(it, advances.size - 1)] }
+
+    /** The width [text] takes at [size] (sp, so dp at the TV's font scale of 1). */
+    fun width(text: String, size: Double): Double = text.codePoints().toArray().sumOf { codePoint ->
+        (advance(codePoint) ?: error("no glyph for U+%04X".format(codePoint))).toDouble()
+    } / unitsPerEm * size
 
     private fun table(tag: String): Int = tables[tag] ?: error("no $tag table")
 

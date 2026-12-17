@@ -156,6 +156,12 @@ class FormatsTest {
     }
 
     @Test
+    fun guideDisplayReadsAsOneClock() {
+        assertEquals("Monday 14 December 20:10", formats.dayAndTime(programme.start))
+        assertEquals("the date turns at local midnight", "Tuesday 15 December 00:05", formats.dayAndTime(Instant.parse("2026-12-14T23:05:00Z")))
+    }
+
+    @Test
     fun remainingRoundsUpToTheMinute() {
         assertEquals("25 min left", formats.remaining(programme, Instant.parse("2026-12-14T19:45:30Z")))
         assertEquals("Starts in 10 min", formats.remaining(programme, Instant.parse("2026-12-14T19:00:00Z")))
