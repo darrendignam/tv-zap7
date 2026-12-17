@@ -143,7 +143,7 @@ def build(path, family, ghost):
     builder.setupHorizontalHeader(ascent=ASCENT, descent=-DESCENT)
     postscript = family.replace(" ", "") + "-Regular"
     builder.setupNameTable({
-        "copyright": "Copyright (c) 2026 tv-zap7 contributors",
+        "copyright": "Copyright (c) 2026 TICKERTAPE TECH LIMITED",
         "familyName": family, "styleName": "Regular", "uniqueFontIdentifier": postscript,
         "fullName": family, "psName": postscript, "version": "Version 1.000",
         "licenseDescription": "MIT License",
