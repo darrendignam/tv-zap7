@@ -35,9 +35,18 @@ TV7 works only on an Init7 internet connection. The TV7 API grants access by the
 | Last channel, Audio track, Captions | The same actions, where the remote has these keys |
 | Back | Close what is open |
 
-## Quick start
+## Install
 
-You need Docker and `adb`, and a TV with developer options enabled.
+Turn on developer options and network debugging on the TV (see [Installing on the TV](docs/BUILDING.md#installing-on-the-tv)), and install `adb` on a computer.
+
+**Download:** the [latest release](../../releases/latest) has a signed APK, built from the tagged source by GitHub Actions.
+
+```sh
+adb connect <tv-ip>:5555
+adb install -r tv7-androidtv-<version>.apk
+```
+
+**Build from source:** you need Docker.
 
 ```sh
 tools/build.sh                                            # test, lint and build
@@ -45,9 +54,9 @@ adb connect <tv-ip>:5555
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-TV7 then appears in the TV's app list.
+TV7 then appears in the TV's app list. Your own build and the release are signed with different keys, so to switch between them run `adb uninstall home.tv.tv7` first. That deletes favourites and settings.
 
-- [docs/BUILDING.md](docs/BUILDING.md) covers building with Docker, Gradle or Android Studio, signing, installing and troubleshooting.
+- [docs/BUILDING.md](docs/BUILDING.md) covers building with Docker, Gradle or Android Studio, signing, releasing, installing and troubleshooting.
 - [docs/OTHER-TVS.md](docs/OTHER-TVS.md) covers what to check and change for other TVs: network and multicast, codecs, remote keys, screen, tuning, language, and other IPTV providers.
 
 ## Requirements
@@ -65,6 +74,7 @@ It has been tested on a Sony Android TV, with HLS, Full HD, AC-3 and MP2 audio.
 - `playback/` covers stream choice, the Media3 ExoPlayer setup, the multicast data source, recovery, status text and track labels.
 - `ui/` holds the panels (channel list, guide, menu, banner), adapters, channel navigation and time formats.
 - `tools/` contains the Docker build and the multicast probe.
+- `.github/workflows/release.yml` builds, signs and publishes the APK for each version tag.
 
 Kotlin, plain Views and AndroidX Media3, with no Leanback library. JVM unit tests in `app/src/test` run against trimmed real API responses.
 

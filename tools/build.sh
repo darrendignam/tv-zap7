@@ -3,6 +3,7 @@
 # Usage: tools/build.sh [gradle task ...]   default: testReleaseUnitTest lintRelease assembleRelease
 # The Gradle cache and the debug signing key live in a named volume (GRADLE_VOLUME, default tv7-gradle).
 # Keep using the same volume: an APK signed with another key will not install over the one on the TV.
+# With TV7_KEYSTORE set, the release is signed with that key instead (docs/BUILDING.md#signing).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMAGE="${IMAGE:-tv7-android-build}"
@@ -15,8 +16,15 @@ if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
   docker build --platform linux/amd64 -t "$IMAGE" "$ROOT/tools/docker"
 fi
 
+SIGNING=()
+if [ -n "${TV7_KEYSTORE:-}" ]; then
+  [ -f "$TV7_KEYSTORE" ] || { echo "TV7_KEYSTORE: no such file: $TV7_KEYSTORE" >&2; exit 1; }
+  SIGNING=(-v "$(cd "$(dirname "$TV7_KEYSTORE")" && pwd)/$(basename "$TV7_KEYSTORE"):/keystore:ro"
+    -e TV7_KEYSTORE=/keystore -e TV7_KEYSTORE_PASSWORD -e TV7_KEY_ALIAS -e TV7_KEY_PASSWORD)
+fi
+
 docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
-  -v "$ROOT:/work" -v "$GRADLE_VOLUME:/gradle" -w /work \
+  -v "$ROOT:/work" -v "$GRADLE_VOLUME:/gradle" -w /work ${SIGNING[@]+"${SIGNING[@]}"} \
   "$IMAGE" sh ./gradlew --no-daemon --console=plain "${TASKS[@]}"
 
 for apk in "$ROOT"/app/build/outputs/apk/*/*.apk; do

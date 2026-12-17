@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val releaseKeystore = providers.environmentVariable("TV7_KEYSTORE")
+
 android {
     namespace = "home.tv.tv7"
     compileSdk = 34
@@ -15,12 +17,25 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (releaseKeystore.isPresent) {
+            create("release") {
+                val password = providers.environmentVariable("TV7_KEYSTORE_PASSWORD").get()
+                storeFile = file(releaseKeystore.get())
+                storePassword = password
+                keyAlias = providers.environmentVariable("TV7_KEY_ALIAS").get()
+                // A PKCS12 keystore, the keytool default, has one password for store and key.
+                keyPassword = providers.environmentVariable("TV7_KEY_PASSWORD").getOrElse(password)
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Sideloaded over ADB, never published.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without TV7_KEYSTORE the build machine's debug key signs it, which is fine for sideloading.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

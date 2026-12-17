@@ -33,7 +33,8 @@ Settings, as environment variables:
 
 Notes:
 
-- **Keep the volume.** It holds the key that signs your APKs. Deleting it makes the next APK refuse to install over the old one (see Troubleshooting).
+- **Keep the volume.** It holds the debug key that signs your APKs unless you set [your own](#signing). Deleting it makes the next APK refuse to install over the old one (see Troubleshooting).
+- **Signing variables** (`TV7_KEYSTORE` and the others under [Signing](#signing)) are passed into the container, with the keystore mounted read-only.
 - **Apple Silicon** runs the amd64 image under emulation. It works, but slowly.
 - **Windows:** run the script in WSL 2 with Docker Desktop, or use Android Studio.
 
@@ -59,27 +60,48 @@ Open the folder, let Gradle sync, and use *Build > Generate App Bundles or APKs 
 
 ## Signing
 
-The release build is signed with the debug key of the machine that builds it (`signingConfig = signingConfigs.getByName("debug")` in `app/build.gradle.kts`). That is fine for sideloading. To sign with your own key, create a keystore once:
+Without a key set, the release build is signed with the debug key of the machine that builds it. That is fine for sideloading your own builds. The APKs on the Releases page are signed with the project's release key, so a downloaded APK and your own build do not install over each other.
+
+To sign with your own key, create a keystore once, outside the repository:
 
 ```sh
-keytool -genkeypair -v -keystore tv7.jks -alias tv7 -keyalg RSA -keysize 4096 -validity 10000
+keytool -genkeypair -keystore ~/keys/tv7.p12 -alias tv7 -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=TV7"
 ```
 
-Then replace the release `signingConfig` with your own config, reading the passwords from `~/.gradle/gradle.properties` or environment variables so they stay out of git:
+Then set these environment variables before building with Gradle or `tools/build.sh`:
 
-```kotlin
-signingConfigs {
-    create("own") {
-        storeFile = file(providers.gradleProperty("tv7.storeFile").get())
-        storePassword = providers.gradleProperty("tv7.storePassword").get()
-        keyAlias = "tv7"
-        keyPassword = providers.gradleProperty("tv7.keyPassword").get()
-    }
-}
-buildTypes { release { signingConfig = signingConfigs.getByName("own") } }
+| Variable | Meaning |
+|---|---|
+| `TV7_KEYSTORE` | Path to the keystore |
+| `TV7_KEYSTORE_PASSWORD` | The keystore's password |
+| `TV7_KEY_ALIAS` | The key's alias, `tv7` above |
+| `TV7_KEY_PASSWORD` | The key's password, only if it differs from the keystore's (possible in old JKS keystores) |
+
+Back up the keystore and its password. An update signed with another key does not install over the old app.
+
+## Releasing
+
+`.github/workflows/release.yml` runs when a tag starting with `v` is pushed. It checks the Gradle wrapper and that the tag matches `versionName`, runs the tests and lint, builds and signs the APK, verifies the signature, and publishes a GitHub release with the APK, its SHA-256, and the signing certificate's SHA-256.
+
+Once per repository, store the key as Actions secrets, in *Settings > Secrets and variables > Actions* or with the GitHub CLI:
+
+```sh
+base64 -w0 ~/keys/tv7.p12 | gh secret set TV7_KEYSTORE_BASE64    # macOS: base64 -i ~/keys/tv7.p12
+gh secret set TV7_KEYSTORE_PASSWORD                               # prompts for the value
 ```
 
-When you release a new version, bump `versionCode` and `versionName` in `app/build.gradle.kts`.
+The workflow expects the alias `tv7`. For each release:
+
+1. In `app/build.gradle.kts`, raise `versionCode` by one and set `versionName`, for example to `0.2.0`.
+2. Commit, tag and push:
+
+   ```sh
+   git commit -am "chore: release 0.2.0"
+   git tag v0.2.0
+   git push origin main v0.2.0
+   ```
+
+3. Follow the run under *Actions*. When it succeeds, the release is under *Releases*.
 
 ## Installing on the TV
 
