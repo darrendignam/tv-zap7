@@ -93,7 +93,8 @@ On a device with little memory, lower `MAX_BUFFER_MS` first.
 ## Language and time
 
 - Times use the TV's time zone.
-- UI text is English. Some of it is in `res/values/strings.xml`. The rest is in Kotlin: menu labels and error texts in `MainActivity.kt`, status lines in `playback/PlaybackStatus.kt`, dates in `ui/Formats.kt` (`Locale.ENGLISH`), and track names in `playback/TrackLabels.kt`. A translation means moving those into string resources.
+- UI text is English, and all of it is in `res/values/strings.xml`, day and month names included. To translate, copy that file to a `res/values-xx/` folder (for example `values-de`) and translate the values. Android then picks the file that matches the TV's language. Translate every string: `lintRelease` fails on a missing one.
+- Programme titles and descriptions come from Init7's guide as they are.
 
 ## Other IPTV providers
 
