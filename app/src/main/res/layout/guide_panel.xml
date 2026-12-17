@@ -22,43 +22,42 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
+            <tv.zap7.ui.LedText
                 android:id="@+id/guide_tab_all"
-                style="@style/Text"
+                style="@style/Text.Led"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/tab_underline"
-                android:fontFamily="sans-serif-medium"
                 android:paddingHorizontal="10dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="6dp"
                 android:text="@string/tab_all"
-                android:textColor="@color/tab_text"
+                android:textColor="@color/tab_led"
                 android:textSize="20sp" />
 
-            <TextView
+            <tv.zap7.ui.LedText
                 android:id="@+id/guide_tab_favourites"
-                style="@style/Text"
+                style="@style/Text.Led"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
                 android:background="@drawable/tab_underline"
-                android:fontFamily="sans-serif-medium"
                 android:paddingHorizontal="10dp"
                 android:paddingTop="2dp"
                 android:paddingBottom="6dp"
                 android:text="@string/tab_favourites"
-                android:textColor="@color/tab_text"
+                android:textColor="@color/tab_led"
                 android:textSize="20sp" />
 
-            <TextView
+            <tv.zap7.ui.LedText
                 android:id="@+id/guide_day"
-                style="@style/Text.Secondary"
+                style="@style/Text.Led"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="end"
                 android:maxLines="1"
+                android:textColor="@color/led_dim"
                 android:textSize="16sp" />
         </LinearLayout>
 
@@ -100,12 +99,11 @@
         android:layout_gravity="end"
         android:orientation="vertical">
 
-        <TextView
+        <tv.zap7.ui.LedText
             android:id="@+id/guide_clock"
-            style="@style/Text"
+            style="@style/Text.Led"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-light"
             android:gravity="end"
             android:textSize="24sp" />
 

@@ -123,12 +123,11 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <TextView
+    <tv.zap7.ui.LedText
         android:id="@+id/banner_clock"
-        style="@style/Text"
+        style="@style/Text.Led"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
-        android:fontFamily="sans-serif-light"
         android:textSize="30sp" />
 </LinearLayout>

@@ -24,6 +24,13 @@
         <item name="android:textAllCaps">true</item>
     </style>
 
+    <!-- For tv.zap7.ui.LedText: the guide's top row, the clocks and the menu logo. -->
+    <style name="Text.Led">
+        <item name="android:textColor">@color/led</item>
+        <item name="android:fontFamily">@font/zap7_led</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
     <style name="Progress" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/progress</item>
         <item name="android:max">1000</item>

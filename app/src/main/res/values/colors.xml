@@ -10,4 +10,8 @@
     <color name="tile_ended">#0AFFFFFF</color>
     <color name="tile_elapsed">#1AFFFFFF</color>
     <color name="focus">#2EFFFFFF</color>
+    <!-- The logo's LED display: lit, a dimmer lit for what is not chosen, and the unlit segments. -->
+    <color name="led">#FF4136</color>
+    <color name="led_dim">#80FF4136</color>
+    <color name="led_ghost">#26FF4136</color>
 </resources>

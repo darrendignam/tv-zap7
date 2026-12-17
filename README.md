@@ -74,7 +74,7 @@ It has been tested on a Sony Android TV, with HLS, Full HD, AC-3 and MP2 audio.
 
 - `data/` handles the Init7 API client, M3U parsing, the lineup merge (M3U order, API HLS links, Full HD lists), guide parsing and the on-disk cache.
 - `playback/` covers stream choice, the Media3 ExoPlayer setup, the multicast data source, recovery, status text and track labels.
-- `ui/` holds the panels (channel list, guide, menu, banner), adapters, channel navigation and time formats.
+- `ui/` holds the panels (channel list, guide, menu, banner), adapters, channel navigation, time formats, and the LED text of the guide's top row, the clocks and the menu logo.
 - `tools/` contains the Docker build and the multicast probe.
 - `.github/workflows/release.yml` builds, signs and publishes the APK for each version tag.
 

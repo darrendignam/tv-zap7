@@ -139,10 +139,16 @@ To see what the player is doing:
 adb logcat | grep -E "zap7|ExoPlayer|MediaCodec"
 ```
 
-## Regenerating the launcher artwork
+## Regenerating the artwork and fonts
 
-`art/make_art.py` draws the banner (320x180) and the icon (96x96): ZAP7 on a red 16-segment LED display, with the icon stacked as ZA over P7. The 7 lights the same segments as the Z except the bottom ones. The script draws the segments as polygons, so it needs only Python 3 with Pillow, no fonts:
+`art/make_art.py` draws the launcher banner (320x180), ZAP7 on a red 16-segment LED display, and the icon (96x96), a line-art TV with rabbit-ear antennas and ZAP7 on its screen. The 7 lights the same segments as the Z except the bottom ones. It draws polygons, so it needs only Python 3 with Pillow:
 
 ```sh
 python3 art/make_art.py app/src/main/res
+```
+
+`art/make_font.py` turns the same display into two fonts for the guide's top row, the clocks and the menu logo: `font/zap7_led.ttf` with the lit segments, and `font/zap7_led_ghost.ttf` with every segment, which `ui/LedText.kt` draws dimly beneath. It also needs fontTools (`pip install fonttools`):
+
+```sh
+python3 art/make_font.py app/src/main/res
 ```

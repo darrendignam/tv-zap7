@@ -72,7 +72,6 @@
     <string name="subtitles_chosen">Subtitles: %1$s</string>
 
     <!-- Menu -->
-    <string name="menu_title">Menu</string>
     <string name="menu_audio">Audio</string>
     <string name="menu_subtitles">Subtitles</string>
     <string name="menu_favourite">Favourite</string>
