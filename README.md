@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/readme-header.png" alt="Zap7: a red LED display reading ZAP7 inside an old TV with rabbit-ear antennas" width="640"></p>
+
 # Zap7 for Android TV
 
 Zap7 is an unofficial Android TV player for [Init7](https://www.init7.net)'s TV7 IPTV service. It is fast to zap and quiet to look at, and the remote does what you expect. It is not affiliated with or endorsed by Init7. TV7 is Init7's name for its service.

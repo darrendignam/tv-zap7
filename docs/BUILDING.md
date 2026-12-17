@@ -141,7 +141,7 @@ adb logcat | grep -E "zap7|ExoPlayer|MediaCodec"
 
 ## Regenerating the launcher artwork
 
-`art/make_art.py` draws the banner (320x180) as "Zap7" and the icon (96x96) as "Z7", on black. The Z and the 7 are drawn from the same shapes, the 7 being the Z without its bottom bar. It needs Python with Pillow and the Lato Bold font. Change the `FONT` constant to a font on your system, then run:
+`art/make_art.py` draws the banner (320x180) and the icon (96x96): ZAP7 on a red 16-segment LED display, with the icon stacked as ZA over P7. The 7 lights the same segments as the Z except the bottom ones. The script draws the segments as polygons, so it needs only Python 3 with Pillow, no fonts:
 
 ```sh
 python3 art/make_art.py app/src/main/res
