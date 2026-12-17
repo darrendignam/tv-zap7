@@ -30,7 +30,7 @@ Zap7 works only on an Init7 internet connection: the TV7 API grants access by th
 |---|---|
 | Up / Down, CH+ / CH- | Previous or next channel |
 | 0-9 | Channel number |
-| OK | Channel list (hold OK on a channel to add or remove a favourite; Left/Right switch between All and Favourites) |
+| OK | Channel list (CH+ / CH- zap with the list open, hold OK on a channel to add or remove a favourite; Left/Right switch between All and Favourites) |
 | Left, Guide | Guide (arrows move through the grid, CH+ pages up and CH- down (the menu can swap them), 0-9 jump to a channel, OK plays the channel in the corner and OK again goes full screen, hold OK adds or removes a favourite; Up from the top row reaches the All / Favourites tabs) |
 | Right, Menu | Menu: audio, subtitles, favourite, all channels or favourites, settings, stream details |
 | Info | Expanded banner with programme details |

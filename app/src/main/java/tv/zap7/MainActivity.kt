@@ -260,11 +260,14 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         current?.let { tune(it, announce = false) }
     }
 
-    /** The banner follows every press at once; the stream loads once the presses stop. */
+    /**
+     * The banner follows every press at once, or the channel list's focus when it is open, as its rows already show
+     * what is on; the stream loads once the presses stop.
+     */
     private fun zap(step: Int) {
         val target = ChannelCursor.step(zapChannels(), zapTarget ?: current, step) ?: return
         zapTarget = target
-        showBanner(target)
+        if (!channelList.isShown || !channelList.focusChannel(target.id)) showBanner(target)
         handler.removeCallbacks(settleZap)
         handler.postDelayed(settleZap, ZAP_SETTLE_MS)
     }
@@ -319,6 +322,8 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         }
         val handled = when (overlay()) {
             Overlay.LIST -> when (keyCode) {
+                KeyEvent.KEYCODE_CHANNEL_UP -> zap(1).let { true }
+                KeyEvent.KEYCODE_CHANNEL_DOWN -> zap(-1).let { true }
                 KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> switchScope().let { true }
                 KeyEvent.KEYCODE_GUIDE -> openGuide().let { true }
                 else -> false
@@ -336,7 +341,8 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
             }
             Overlay.NONE -> watchingKey(keyCode, event)
         }
-        return handled || super.onKeyDown(keyCode, event)
+        // The TV opens its own live TV for channel and digit keys that the app leaves.
+        return handled || keyCode in TV_KEYS || super.onKeyDown(keyCode, event)
     }
 
     /** A handled long press cancels the release, so a held OK never also opens or chooses. */
@@ -671,5 +677,6 @@ class MainActivity : Activity(), TvPlayer.Listener, ChannelListPanel.Listener, G
         val LINEUP_RETRY: Duration = Duration.ofSeconds(30)
         val GUIDE_RETRY: Duration = Duration.ofMinutes(5)
         val OK_KEYS = setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)
+        val TV_KEYS = setOf(KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_CHANNEL_DOWN) + (KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9)
     }
 }
