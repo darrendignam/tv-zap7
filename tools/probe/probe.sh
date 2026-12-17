@@ -14,7 +14,7 @@ SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?set ANDROID_HOME to the Android SDK}}"
 D8="$(ls -d "$SDK"/build-tools/*/d8 2>/dev/null | sort -V | tail -1)"
 [ -x "$D8" ] || { echo "ERROR: no d8 under $SDK/build-tools." >&2; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
-DEX=/data/local/tmp/tv7-probe.dex
+DEX=/data/local/tmp/zap7-probe.dex
 WORK="$(mktemp -d)"
 trap 'adb shell rm -f "$DEX" >/dev/null 2>&1 || true; rm -rf "$WORK"' EXIT
 

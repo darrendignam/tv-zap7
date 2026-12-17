@@ -1,13 +1,13 @@
-# TV7 for Android TV
+# Zap7 for Android TV
 
-An unofficial Android TV player for [Init7](https://www.init7.net)'s TV7 IPTV service. It is fast to zap and quiet to look at, and the remote does what you expect. It is not affiliated with or endorsed by Init7.
+Zap7 is an unofficial Android TV player for [Init7](https://www.init7.net)'s TV7 IPTV service. It is fast to zap and quiet to look at, and the remote does what you expect. It is not affiliated with or endorsed by Init7. TV7 is Init7's name for its service.
 
 | | |
 |---|---|
 | ![Info banner with now, next and stream badges](docs/screenshots/banner.png) | ![Channel list with what is on now](docs/screenshots/channel-list.png) |
 | ![Guide grid with the video playing on in the corner](docs/screenshots/guide.png) | ![Menu with audio, subtitles and settings](docs/screenshots/menu.png) |
 
-TV7 works only on an Init7 internet connection. The TV7 API grants access by the connection's IP address, and the app checks this when it starts.
+Zap7 works only on an Init7 internet connection: the TV7 API grants access by the connection's IP address, and the app checks this when it starts.
 
 ## Features
 
@@ -43,7 +43,7 @@ Turn on developer options and network debugging on the TV (see [Installing on th
 
 ```sh
 adb connect <tv-ip>:5555
-adb install -r tv7-androidtv-<version>.apk
+adb install -r tv-zap7-<version>.apk
 ```
 
 **Build from source:** you need Docker.
@@ -54,7 +54,7 @@ adb connect <tv-ip>:5555
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-TV7 then appears in the TV's app list. Your own build and the release are signed with different keys, so to switch between them run `adb uninstall home.tv.tv7` first. That deletes favourites and settings.
+Zap7 then appears in the TV's app list. Your own build and the release are signed with different keys, so to switch between them run `adb uninstall tv.zap7` first. That deletes favourites and settings.
 
 - [docs/BUILDING.md](docs/BUILDING.md) covers building with Docker, Gradle or Android Studio, signing, releasing, installing and troubleshooting.
 - [docs/OTHER-TVS.md](docs/OTHER-TVS.md) covers what to check and change for other TVs: network and multicast, codecs, remote keys, screen, tuning, language, and other IPTV providers.

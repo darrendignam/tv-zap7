@@ -62,7 +62,7 @@
                 android:textSize="16sp" />
         </LinearLayout>
 
-        <home.tv.tv7.ui.TimeRuler
+        <tv.zap7.ui.TimeRuler
             android:id="@+id/guide_ruler"
             android:layout_width="match_parent"
             android:layout_height="26dp"

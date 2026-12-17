@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TV7</string>
+    <string name="app_name">Zap7</string>
     <!-- The language of this file, for the names of audio and subtitle languages. -->
     <string name="language_tag">en</string>
 
@@ -104,7 +104,7 @@
     <string name="init7_not_allowed">This connection is not an Init7 line. TV7 only plays on an Init7 Internet connection.</string>
     <string name="init7_unreachable">Cannot reach Init7. Check the network.</string>
     <string name="init7_http_status">Init7 answered with HTTP %1$d.</string>
-    <string name="init7_bad_response">Init7 sent an answer TV7 cannot read.</string>
+    <string name="init7_bad_response">Init7 sent an answer Zap7 cannot read.</string>
 
     <!-- Playback problems; "Prefer multicast" is the menu setting's name -->
     <string name="status_network">Network problem.</string>

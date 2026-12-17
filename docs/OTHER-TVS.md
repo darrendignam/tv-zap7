@@ -1,6 +1,6 @@
-# Running TV7 on other TVs
+# Running Zap7 on other TVs
 
-TV7 was built and tested on one TV: a **Sony Android TV**, wired to the router. Nothing in the code is specific to Sony. It uses standard Android TV APIs and AndroidX Media3, so it should run on any Android TV or Google TV with Android 8.0 or newer: TVs from Sony, Philips, TCL or Hisense, Chromecast with Google TV, Google TV Streamer, Nvidia Shield, and Fire TV with Fire OS 7 or newer (sideloaded).
+Zap7 was built and tested on one TV: a **Sony Android TV**, wired to the router. Nothing in the code is specific to Sony. It uses standard Android TV APIs and AndroidX Media3, so it should run on any Android TV or Google TV with Android 8.0 or newer: TVs from Sony, Philips, TCL or Hisense, Chromecast with Google TV, Google TV Streamer, Nvidia Shield, and Fire TV with Fire OS 7 or newer (sideloaded).
 
 What differs between devices is the network, the decoders, the remote, and the screen. This page covers each, with what to check and which code to change.
 
@@ -21,7 +21,7 @@ What differs between devices is the network, the decoders, the remote, and the s
 
 1. **The router forwards multicast from Init7.** Enable its IGMP proxy, with WAN as upstream and LAN (and Wi-Fi, if wanted) as downstream. Without it, every multicast channel stays on "No multicast data yet".
 2. **The LAN delivers it to the TV.** A switch between router and TV needs IGMP snooping, or multicast floods every port. Wi-Fi works only if the router sends multicast to Wi-Fi clients. Many routers convert it to unicast or rate-limit it, so prefer Ethernet: a Full HD feed is about 27 Mbit/s.
-3. **The TV accepts it.** Some Wi-Fi drivers drop multicast unless an app holds a `WifiManager.MulticastLock`. TV7 takes one whenever a multicast stream is open (`WifiMulticastLock` in `playback/MulticastDataSource.kt`). Over Ethernet the lock changes nothing.
+3. **The TV accepts it.** Some Wi-Fi drivers drop multicast unless an app holds a `WifiManager.MulticastLock`. Zap7 takes one whenever a multicast stream is open (`WifiMulticastLock` in `playback/MulticastDataSource.kt`). Over Ethernet the lock changes nothing.
 
 `tools/probe/probe.sh <group>` tests steps 1 to 3 from the TV itself, without the app. The group is the address in the channel's `udp://@…` URL in Init7's M3U, for example `233.50.230.80` for SRF 1.
 
@@ -29,7 +29,7 @@ The socket asks for a 2 MB receive buffer (`RECEIVE_BUFFER_BYTES`), but the kern
 
 ## Codecs
 
-TV7 lets the TV's own decoders do the work. The codecs seen so far, all on HLS:
+Zap7 lets the TV's own decoders do the work. The codecs seen so far, all on HLS:
 
 | Channel | Video | Audio |
 |---|---|---|

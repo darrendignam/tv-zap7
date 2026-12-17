@@ -6,7 +6,7 @@ import java.net.SocketTimeoutException;
 import java.util.TreeSet;
 
 /**
- * Joins one multicast group on the TV and reports what arrives, the way the TV7 app's MulticastDataSource joins.
+ * Joins one multicast group on the TV and reports what arrives, the way the Zap7 app's MulticastDataSource joins.
  * Runs on the TV as the adb shell user; tools/probe/probe.sh compiles, pushes and starts it.
  */
 public final class MulticastProbe {

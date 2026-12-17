@@ -11,12 +11,12 @@ There are three ways to build. All produce the same APK at `app/build/outputs/ap
 ## Docker
 
 ```sh
-git clone <this repository's URL> tv7-androidtv
-cd tv7-androidtv
+git clone <this repository's URL> tv-zap7
+cd tv-zap7
 tools/build.sh
 ```
 
-The first run builds the `tv7-android-build` image: Temurin JDK 17, Android SDK platform 34 and build-tools 34.0.0, several hundred MB. Every run after that takes about a minute. By default it runs the unit tests, lint, and the release build:
+The first run builds the `zap7-android-build` image: Temurin JDK 17, Android SDK platform 34 and build-tools 34.0.0, several hundred MB. Every run after that takes about a minute. By default it runs the unit tests, lint, and the release build:
 
 ```sh
 tools/build.sh                            # testReleaseUnitTest lintRelease assembleRelease
@@ -28,13 +28,13 @@ Settings, as environment variables:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `IMAGE` | `tv7-android-build` | Docker image to build and run |
-| `GRADLE_VOLUME` | `tv7-gradle` | Named volume holding the Gradle cache and the debug signing key |
+| `IMAGE` | `zap7-android-build` | Docker image to build and run |
+| `GRADLE_VOLUME` | `zap7-gradle` | Named volume holding the Gradle cache and the debug signing key |
 
 Notes:
 
 - **Keep the volume.** It holds the debug key that signs your APKs unless you set [your own](#signing). Deleting it makes the next APK refuse to install over the old one (see Troubleshooting).
-- **Signing variables** (`TV7_KEYSTORE` and the others under [Signing](#signing)) are passed into the container, with the keystore mounted read-only.
+- **Signing variables** (`ZAP7_KEYSTORE` and the others under [Signing](#signing)) are passed into the container, with the keystore mounted read-only.
 - **Apple Silicon** runs the amd64 image under emulation. It works, but slowly.
 - **Windows:** run the script in WSL 2 with Docker Desktop, or use Android Studio.
 
@@ -65,17 +65,17 @@ Without a key set, the release build is signed with the debug key of the machine
 To sign with your own key, create a keystore once, outside the repository:
 
 ```sh
-keytool -genkeypair -keystore ~/keys/tv7.p12 -alias tv7 -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=TV7"
+keytool -genkeypair -keystore ~/keys/zap7.p12 -alias zap7 -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Zap7"
 ```
 
 Then set these environment variables before building with Gradle or `tools/build.sh`:
 
 | Variable | Meaning |
 |---|---|
-| `TV7_KEYSTORE` | Path to the keystore |
-| `TV7_KEYSTORE_PASSWORD` | The keystore's password |
-| `TV7_KEY_ALIAS` | The key's alias, `tv7` above |
-| `TV7_KEY_PASSWORD` | The key's password, only if it differs from the keystore's (possible in old JKS keystores) |
+| `ZAP7_KEYSTORE` | Path to the keystore |
+| `ZAP7_KEYSTORE_PASSWORD` | The keystore's password |
+| `ZAP7_KEY_ALIAS` | The key's alias, `zap7` above |
+| `ZAP7_KEY_PASSWORD` | The key's password, only if it differs from the keystore's (possible in old JKS keystores) |
 
 Back up the keystore and its password. An update signed with another key does not install over the old app.
 
@@ -86,11 +86,11 @@ Back up the keystore and its password. An update signed with another key does no
 Once per repository, store the key as Actions secrets, in *Settings > Secrets and variables > Actions* or with the GitHub CLI:
 
 ```sh
-base64 -w0 ~/keys/tv7.p12 | gh secret set TV7_KEYSTORE_BASE64    # macOS: base64 -i ~/keys/tv7.p12
-gh secret set TV7_KEYSTORE_PASSWORD                               # prompts for the value
+base64 -w0 ~/keys/zap7.p12 | gh secret set ZAP7_KEYSTORE_BASE64    # macOS: base64 -i ~/keys/zap7.p12
+gh secret set ZAP7_KEYSTORE_PASSWORD                               # prompts for the value
 ```
 
-The workflow expects the alias `tv7`. For each release:
+The workflow expects the alias `zap7`. For each release:
 
 1. In `app/build.gradle.kts`, raise `versionCode` by one and set `versionName`, for example to `0.2.0`.
 2. Commit, tag and push:
@@ -114,10 +114,10 @@ The workflow expects the alias `tv7`. For each release:
    adb install -r app/build/outputs/apk/release/app-release.apk
    ```
 
-TV7 appears in the TV's app list. To start it from the computer:
+Zap7 appears in the TV's app list. To start it from the computer:
 
 ```sh
-adb shell am start -n home.tv.tv7/.MainActivity
+adb shell am start -n tv.zap7/.MainActivity
 ```
 
 When you are done, turn USB and network debugging off again: an open ADB port gives anyone on the network full control of the TV.
@@ -126,7 +126,7 @@ When you are done, turn USB and network debugging off again: an open ADB port gi
 
 | Symptom | Cause and fix |
 |---|---|
-| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The installed copy was signed with another key. Run `adb uninstall home.tv.tv7` (this deletes favourites and settings), then install again. |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The installed copy was signed with another key. Run `adb uninstall tv.zap7` (this deletes favourites and settings), then install again. |
 | "This connection is not an Init7 line" | The TV7 API grants access by IP address. The TV must reach the internet through the Init7 line, not over a VPN or mobile hotspot. |
 | "No multicast data yet" | The router does not forward multicast. Check with `tools/probe/probe.sh 233.50.230.80` and see [Other TVs](OTHER-TVS.md#network). |
 | Black picture on SRF channels, sound plays | The TV has no HEVC decoder for the Full HD feeds. Turn *Full HD for SRG channels* off in the menu. |
@@ -136,12 +136,12 @@ When you are done, turn USB and network debugging off again: an open ADB port gi
 To see what the player is doing:
 
 ```sh
-adb logcat | grep -E "home.tv.tv7|ExoPlayer|MediaCodec"
+adb logcat | grep -E "zap7|ExoPlayer|MediaCodec"
 ```
 
 ## Regenerating the launcher artwork
 
-`art/make_art.py` draws the banner (320x180) and icon (96x96) as white "TV7" on black. It needs Python with Pillow and the Lato Bold font. Change the `FONT` constant to a font on your system, then run:
+`art/make_art.py` draws the banner (320x180) as "Zap7" and the icon (96x96) as "Z7", on black. The Z and the 7 are drawn from the same shapes, the 7 being the Z without its bottom bar. It needs Python with Pillow and the Lato Bold font. Change the `FONT` constant to a font on your system, then run:
 
 ```sh
 python3 art/make_art.py app/src/main/res
